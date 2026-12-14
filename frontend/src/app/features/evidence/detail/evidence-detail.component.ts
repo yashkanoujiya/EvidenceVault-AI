@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule, KeyValuePipe } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
@@ -62,6 +62,7 @@ export class EvidenceDetailComponent implements OnInit, OnDestroy {
   isDownloading = false;
 
   constructor(
+    private cdr: ChangeDetectorRef,
     private route: ActivatedRoute,
     private router: Router,
     private evidenceService: EvidenceService,
@@ -82,7 +83,7 @@ export class EvidenceDetailComponent implements OnInit, OnDestroy {
       evidence: this.evidenceService.getEvidence(id),
       chain: this.evidenceService.getChainOfCustody(id)
     }).subscribe({
-      next: ({ evidence, chain }) => {
+      next: ({ evidence, chain }) => { this.cdr.markForCheck();
         if (this.destroyed) return;
         this.evidence = evidence;
         if (evidence.workPending) {
@@ -91,11 +92,11 @@ export class EvidenceDetailComponent implements OnInit, OnDestroy {
         this.chainOfCustody = chain;
         this.isLoading = false;
 
-        // Load optional data that may not exist yet
-        this.loadAnalysis(id);
-        this.loadIntegrityProof(id);
+        // Older records predate the two stage fields.
+        if (!evidence.analysisStatus || evidence.analysisStatus === 'analyzed') this.loadAnalysis(id);
+        if (!evidence.registrationStatus || evidence.registrationStatus === 'verified') this.loadIntegrityProof(id);
       },
-      error: () => {
+      error: () => { this.cdr.markForCheck();
         this.isLoading = false;
         this.notify.error('Failed to load evidence details');
       }
@@ -104,15 +105,15 @@ export class EvidenceDetailComponent implements OnInit, OnDestroy {
 
   loadAnalysis(id: string): void {
     this.evidenceService.getAnalysis(id).subscribe({
-      next: (analysis) => { this.analysis = analysis; },
-      error: () => { /* Analysis may not exist yet */ }
+      next: (analysis) => { this.cdr.markForCheck(); this.analysis = analysis; },
+      error: () => { this.cdr.markForCheck(); /* Analysis may not exist yet */ }
     });
   }
 
   loadIntegrityProof(id: string): void {
     this.evidenceService.getIntegrityProof(id).subscribe({
-      next: (proof) => { this.integrityProof = proof; },
-      error: () => { /* Proof may not exist yet */ }
+      next: (proof) => { this.cdr.markForCheck(); this.integrityProof = proof; },
+      error: () => { this.cdr.markForCheck(); /* Proof may not exist yet */ }
     });
   }
 
@@ -129,7 +130,7 @@ export class EvidenceDetailComponent implements OnInit, OnDestroy {
     this.verificationResult = null;
 
     this.evidenceService.verifyEvidence(evidenceId).subscribe({
-      next: (result) => {
+      next: (result) => { this.cdr.markForCheck();
         this.verificationResult = result;
         this.isVerifying = false;
         const message = result.status === 'verified'
@@ -137,7 +138,7 @@ export class EvidenceDetailComponent implements OnInit, OnDestroy {
           : 'WARNING: Evidence may have been tampered with';
         this.notify.success(message);
       },
-      error: (err) => {
+      error: (err) => { this.cdr.markForCheck();
         this.isVerifying = false;
         this.notify.error('Verification failed: ' + (err.error || 'Unknown error'));
       }
@@ -149,7 +150,7 @@ export class EvidenceDetailComponent implements OnInit, OnDestroy {
 
     this.isDownloading = true;
     this.evidenceService.downloadEvidence(this.evidence._id).subscribe({
-      next: (blob) => {
+      next: (blob) => { this.cdr.markForCheck();
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -158,7 +159,7 @@ export class EvidenceDetailComponent implements OnInit, OnDestroy {
         window.URL.revokeObjectURL(url);
         this.isDownloading = false;
       },
-      error: () => {
+      error: () => { this.cdr.markForCheck();
         this.isDownloading = false;
         this.notify.error('Download failed');
       }

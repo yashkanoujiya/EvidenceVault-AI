@@ -64,7 +64,7 @@ def _build_default_registry() -> tuple[ProviderRegistry, GroqProvider]:
     # Fallback provider: Template (existing logic)
     template_provider = TemplateProvider()
 
-    # Build registry with both providers
+    # Only expose remote providers after explicit deployment opt-in.
     import os
     enabled = os.getenv("ALLOW_EXTERNAL_AI", "").strip().lower() == "true"
     registry = ProviderRegistry([groq_provider, template_provider] if enabled else [template_provider])
@@ -81,7 +81,7 @@ _default_service = SummarizerService(_registry)
 logger.info(
     "Summarization service initialized: model=%s, groq_available=%s, template_available=True",
     _groq_provider._model,
-    _groq_provider.is_available(),
+    _groq_provider in _registry.providers_by_priority() and _groq_provider.is_available(),
 )
 
 

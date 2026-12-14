@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 class TemplateProvider(SummaryProvider):
     """Template-based summary provider using existing logic.
 
-    Always available. Produces summaries identical to the legacy
+    Always available. Omits the historical score from the legacy
     ``summarizer_service.generate_summary`` function output. Runs in
     well under 50ms since it is pure string interpolation with no I/O.
     """
@@ -55,6 +55,7 @@ class TemplateProvider(SummaryProvider):
             context._anomaly_objs,
             context.authenticity_score,
             context._classification_objs,
+            include_legacy_score=False,
         )
 
         return SummaryResult(

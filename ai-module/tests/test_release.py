@@ -62,3 +62,18 @@ def test_pdf_text_layer():
     output = BytesIO()
     writer.write(output)
     assert extract_document(output.getvalue(), "application/pdf") == "Example text"
+
+
+def test_legacy_rating_excluded_from_active_summaries():
+    import asyncio
+    from app.models.schemas import AnalysisMetadata
+    from app.services.summarization.context import AnalysisContext
+    from app.services.summarization.template_provider import TemplateProvider
+    context = AnalysisContext.from_pipeline(
+        extracted_text=None, metadata=AnalysisMetadata(), anomalies=[],
+        authenticity_score=71, classifications=[]
+    )
+    assert "authenticity_score" not in context.to_prompt_payload()
+    summary = asyncio.run(TemplateProvider().summarize(context)).summary
+    assert "71/100" not in summary
+    assert "independent review" in summary

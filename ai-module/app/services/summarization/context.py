@@ -115,7 +115,6 @@ class AnalysisContext:
             "extracted_text": self.extracted_text or "",
             "metadata": self.metadata,
             "classifications": self.classifications,
-            "authenticity_score": self.authenticity_score,
             "anomalies": self.anomalies,
             "blockchain_verified": self.blockchain_verified,
         }

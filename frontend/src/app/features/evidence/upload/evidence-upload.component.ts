@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -53,6 +53,7 @@ export class EvidenceUploadComponent implements OnInit {
   readonly MAX_FILE_SIZE_MB = MAX_FILE_SIZE_MB;
 
   constructor(
+    private cdr: ChangeDetectorRef,
     private evidenceService: EvidenceService,
     private notify: NotificationToastService,
     private router: Router,
@@ -67,11 +68,11 @@ export class EvidenceUploadComponent implements OnInit {
     this.isLoadingInvestigations = true;
     this.api.get<{ investigations: InvestigationOption[]; total: number }>('/investigations')
       .subscribe({
-        next: (res) => {
+        next: (res) => { this.cdr.markForCheck();
           this.investigations = res.investigations || [];
           this.isLoadingInvestigations = false;
         },
-        error: () => {
+        error: () => { this.cdr.markForCheck();
           this.investigations = [];
           this.isLoadingInvestigations = false;
         }
@@ -139,7 +140,7 @@ export class EvidenceUploadComponent implements OnInit {
     this.uploadProgress = { state: 'in_progress', progress: 0 };
 
     this.evidenceService.uploadEvidence(this.selectedFile, this.investigationId).subscribe({
-      next: (progress) => {
+      next: (progress) => { this.cdr.markForCheck();
         this.uploadProgress = progress;
         if (progress.state === 'done' && progress.evidenceId) {
           this.notify.success('Evidence uploaded successfully');
@@ -147,7 +148,7 @@ export class EvidenceUploadComponent implements OnInit {
           this.resetForm();
         }
       },
-      error: (err) => {
+      error: (err) => { this.cdr.markForCheck();
         const message = typeof err?.error === 'string'
           ? err.error
           : err?.error?.error || 'Upload failed';

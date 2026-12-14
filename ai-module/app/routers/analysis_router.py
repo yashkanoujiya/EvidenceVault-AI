@@ -349,6 +349,14 @@ async def _run_analysis_pipeline(
             logger.warning(f"OCR extraction failed: {e.message}")
             extracted_text = None
 
+    media_note = ""
+    if file_type.lower().startswith(("audio/", "video/")):
+        from app.services.media import sample_video, transcribe
+        extractor = sample_video if file_type.lower().startswith("video/") else transcribe
+        extracted_text, media_note = await _run_with_timeout(
+            extractor, "media_content", start_time, temp_file_path
+        )
+
     # Step 2: Metadata extraction
     try:
         metadata = await _run_with_timeout(
@@ -445,7 +453,16 @@ async def _run_analysis_pipeline(
         media = await _run_with_timeout(
             describe_media, "media_properties", start_time, temp_file_path, file_type.lower()
         )
-        forensic_summary = media + "\n\n" + forensic_summary
+        forensic_summary = media + " " + media_note + "\n\n" + forensic_summary
+
+    if is_image:
+        from app.services.regions import check_regions
+        region = await _run_with_timeout(check_regions, "repeated_regions", start_time, file_bytes)
+        forensic_summary += "\n\n" + region.describe()
+
+    if file_type.lower() == "application/pdf":
+        forensic_summary = ("PDF text extraction capped at 100,000 characters. OCR covers pages "
+                            "without text in the first 20 pages only.\n\n" + forensic_summary)
 
     # Compute total processing time
     processing_time_ms = int((time.time() - start_time) * 1000)

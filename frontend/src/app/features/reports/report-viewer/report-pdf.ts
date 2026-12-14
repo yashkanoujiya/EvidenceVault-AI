@@ -40,6 +40,7 @@ export function createReportPdf(report: CourtReadyReport): jsPDF {
   function fields(value: unknown, prefix = '') {
     if (value && typeof value === 'object' && Object.keys(value).length) {
       for (const [key, child] of Object.entries(value)) {
+        if (key === 'authenticityScore') continue;
         const name = Array.isArray(value) ? '#' + (Number(key) + 1) : key.replace(/([A-Z])/g, ' $1').toLowerCase();
         fields(child, prefix ? prefix + ' / ' + name : name);
       }
@@ -48,7 +49,7 @@ export function createReportPdf(report: CourtReadyReport): jsPDF {
     }
   }
   header();
-  line('The rule-based score is uncalibrated. It cannot establish authenticity. Review the original evidence and custody history.');
+  line('Automated checks cannot establish authenticity. Review the original evidence and custody history.');
   for (const [title, data] of Object.entries(report)) {
     y += 4;
     if (y > 271) { pdf.addPage(); header(); }

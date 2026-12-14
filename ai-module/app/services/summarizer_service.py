@@ -20,6 +20,7 @@ def generate_summary(
     anomalies: list[AnomalyEntry],
     authenticity_score: int,
     classifications: list[EvidenceClassification],
+    *, include_legacy_score: bool = True,
 ) -> str:
     """Generate a natural language forensic summary of analysis findings.
 
@@ -61,14 +62,17 @@ def generate_summary(
         sections.append(anomaly_section)
 
     # Section 5: Authenticity assessment
-    assessment_section = _summarize_authenticity(authenticity_score, anomalies)
-    sections.append(assessment_section)
+    if include_legacy_score:
+        sections.append(_summarize_authenticity(authenticity_score, anomalies))
+    else:
+        sections.append("Automated observations require independent review.")
 
     return " ".join(sections)
 
 
 def _summarize_classifications(
     classifications: list[EvidenceClassification],
+    *, include_legacy_score: bool = True,
 ) -> str:
     """Summarize the evidence classifications."""
     if not classifications:
@@ -171,7 +175,7 @@ def _summarize_anomalies(anomalies: list[AnomalyEntry]) -> str:
 
     return (
         f"Analysis detected {total} {anomaly_word}: {detail}. "
-        f"These findings may indicate evidence manipulation."
+        f"These findings do not establish manipulation. Compression, processing or ordinary image texture can produce them."
     )
 
 

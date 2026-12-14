@@ -116,7 +116,8 @@ def test_analyze_image_success(
     assert result["authenticityScore"] == 85
     assert result["status"] == "complete"
     assert result["processingTimeMs"] >= 0
-    assert result["forensicSummary"] == "This evidence appears genuine."
+    assert result["forensicSummary"].startswith("This evidence appears genuine.")
+    assert "region" in result["forensicSummary"].lower()
     assert "image" in result["classifications"]
     # Verify summaryMetadata is populated
     assert result["summaryMetadata"] is not None

@@ -22,3 +22,7 @@ backend/storage/
 backend/tmp/
 *.docx
 .DS_Store
+
+/ai-module/models/
+/datasets/
+*.zip

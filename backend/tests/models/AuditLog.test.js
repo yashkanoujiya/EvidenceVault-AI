@@ -95,7 +95,7 @@ describe('AuditLog Model', () => {
   describe('Enum validation', () => {
     const validActionTypes = [
       // Pre-existing action types
-      'upload', 'encrypt', 'hash', 'store', 'analyze',
+      'create', 'update', 'upload', 'encrypt', 'hash', 'store', 'analyze',
       'register', 'verify', 'access', 'download', 'delete',
       'login', 'logout', 'login_failed', 'account_locked',
       'report_generated', 'user_created', 'role_changed',

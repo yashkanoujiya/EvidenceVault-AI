@@ -101,8 +101,8 @@
                   <span class="status-chip" [ngClass]="'status-' + evidence.status">
                     {{ formatStatus(evidence.status) }}
                     @if (evidence.analysisStatus && evidence.registrationStatus) {
-                      ? Analysis {{ formatStatus(evidence.analysisStatus) }}
-                      ? Registration {{ formatStatus(evidence.registrationStatus) }}
+                      &middot; Analysis {{ formatStatus(evidence.analysisStatus) }}
+                      &middot; Registration {{ formatStatus(evidence.registrationStatus) }}
                     }
                   </span>
                 </span>
@@ -124,24 +124,7 @@
       <mat-tab label="AI Analysis">
         <div class="tab-content">
           @if (analysis) {
-            <!-- Heuristic score (uncalibrated) -->
-            <div class="panel glass-panel">
-              <div class="panel-header">
-                <span class="material-symbols-outlined panel-icon">psychology</span>
-                <h3 class="panel-title">Heuristic score (uncalibrated)</h3>
-              </div>
-              <div class="score-display">
-                <div class="score-ring" [ngClass]="getScoreColor(analysis.authenticityScore)">
-                  <span class="score-value">{{ analysis.authenticityScore }}</span>
-                  <span class="score-unit">/ 100</span>
-                </div>
-                <div class="score-info">
-                  <p class="score-description">
-                    This rule-based score cannot establish authenticity. Review the original file and individual findings.
-                  </p>
-                </div>
-              </div>
-            </div>
+            <p>Review individual observations against the original file. Authenticity requires independent assessment.</p>
 
             <!-- Classifications -->
             <div class="panel glass-panel">

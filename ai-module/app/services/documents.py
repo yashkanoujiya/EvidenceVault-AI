@@ -19,8 +19,11 @@ def extract_document(data: bytes, mime: str) -> str | None:
         pdf = PdfReader(BytesIO(data))
         chunks = []
         remaining = LIMIT
-        for page in pdf.pages:
+        from app.services.media import MAX_PAGES, scan_page
+        for index, page in enumerate(pdf.pages):
             chunk = (page.extract_text() or "")[:remaining]
+            if not chunk.strip() and index < MAX_PAGES:
+                chunk = scan_page(data, index)[:remaining]
             chunks.append(chunk)
             remaining -= len(chunk) + 1
             if remaining <= 0:
@@ -41,7 +44,7 @@ def describe_media(path: str, mime: str) -> str:
             with wave.open(path, "rb") as stream:
                 return (f"WAV audio, {stream.getnchannels()} channel(s), "
                         f"{stream.getframerate()} Hz, "
-                        f"{stream.getnframes() / stream.getframerate():.2f} s. No speech transcription.")
+                        f"{stream.getnframes() / stream.getframerate():.2f} s.")
         except (OSError, EOFError, wave.Error, ZeroDivisionError):
             pass
     if mime.startswith("video/"):
@@ -52,7 +55,7 @@ def describe_media(path: str, mime: str) -> str:
                 height = int(clip.get(cv2.CAP_PROP_FRAME_HEIGHT))
                 fps = clip.get(cv2.CAP_PROP_FPS)
                 if width > 0 and height > 0 and fps > 0:
-                    return f"Video container, {width} x {height}, {fps:.2f} fps. No frame-level analysis."
+                    return f"Video container, {width} x {height}, {fps:.2f} fps."
         finally:
             clip.release()
-    return "File-level analysis only. Media contents were not transcribed or inspected."
+    return "Container metadata unavailable."

@@ -47,34 +47,9 @@
   <!-- Score + Classifications Row -->
   <div class="intel-grid">
 
-    <!-- Heuristic score (uncalibrated) Panel -->
     <div class="glass-panel score-panel">
-      <div class="panel-header">
-        <span class="material-symbols-outlined panel-icon">shield</span>
-        <h3 class="panel-title">Heuristic score (uncalibrated)</h3>
-      </div>
-      <div class="score-display">
-        <div class="score-ring" [ngClass]="getScoreColor(analysis.authenticityScore)">
-          <svg class="score-svg" viewBox="0 0 120 120">
-            <circle class="score-track" cx="60" cy="60" r="52" fill="none" stroke-width="6"/>
-            <circle class="score-fill" cx="60" cy="60" r="52" fill="none" stroke-width="6"
-              [style.stroke-dasharray]="(analysis.authenticityScore / 100) * 327 + ' 327'"
-              stroke-linecap="round"/>
-          </svg>
-          <div class="score-center">
-            <span class="score-value">{{ analysis.authenticityScore }}</span>
-            <span class="score-unit">/ 100</span>
-          </div>
-        </div>
-        <div class="score-info">
-          <span class="score-label" [ngClass]="getScoreColor(analysis.authenticityScore)">{{ getScoreLabel(analysis.authenticityScore) }}</span>
-          <div class="score-legend">
-            <span class="legend-item legend-high"><span class="legend-dot"></span>80–100 High</span>
-            <span class="legend-item legend-medium"><span class="legend-dot"></span>50–79 Moderate</span>
-            <span class="legend-item legend-low"><span class="legend-dot"></span>0–49 Low</span>
-          </div>
-        </div>
-      </div>
+      <h3 class="panel-title">Review findings</h3>
+      <p>Inspect individual observations and the original file. Automated checks cannot establish authenticity.</p>
     </div>
 
     <!-- Classifications Panel -->

@@ -11,3 +11,6 @@ hypothesis>=6.92.2
 httpx>=0.26.0
 python-dotenv>=1.0
 pypdf>=6.12.1
+pypdfium2>=5.0
+soundfile>=0.13
+vosk==0.3.45

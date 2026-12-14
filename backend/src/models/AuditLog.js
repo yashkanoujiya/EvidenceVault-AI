@@ -19,6 +19,8 @@ const AuditLogSchema = new mongoose.Schema({
     required: true,
     enum: [
       // Pre-existing action types
+      'create',
+      'update',
       'upload',
       'encrypt',
       'hash',

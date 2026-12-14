@@ -110,30 +110,12 @@
     <mat-card class="report-section">
       <mat-card-header>
         <mat-icon mat-card-avatar>security</mat-icon>
-        <mat-card-title>Authenticity Analysis</mat-card-title>
-        <mat-card-subtitle>AI-powered authenticity assessment</mat-card-subtitle>
+        <mat-card-title>Evidence analysis</mat-card-title>
+        <mat-card-subtitle>Automated observations for manual review</mat-card-subtitle>
       </mat-card-header>
       <mat-card-content>
         @if (r.authenticityAnalysis.authenticityScore !== null) {
-          <div class="score-section">
-            <div class="score-display">
-              <div class="score-circle" [class]="getScoreColor(r.authenticityAnalysis.authenticityScore)">
-                <span class="score-value">{{ r.authenticityAnalysis.authenticityScore }}</span>
-                <span class="score-max">/100</span>
-              </div>
-              <div class="score-info">
-                <span class="score-label">{{ getScoreLabel(r.authenticityAnalysis.authenticityScore) }}</span>
-                <mat-progress-bar
-                  mode="determinate"
-                  [value]="r.authenticityAnalysis.authenticityScore"
-                  [color]="getScoreColor(r.authenticityAnalysis.authenticityScore)">
-                </mat-progress-bar>
-              </div>
-            </div>
-          </div>
-
-          <mat-divider></mat-divider>
-
+          <p>Check the original evidence and review each observation independently.</p>
           <!-- Classifications -->
           @if (r.authenticityAnalysis.classifications?.length) {
             <div class="subsection">
