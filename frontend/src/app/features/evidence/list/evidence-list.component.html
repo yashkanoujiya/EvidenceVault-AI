@@ -1,0 +1,157 @@
+<div class="evidence-vault-container">
+
+  <!-- Vault Header -->
+  <div class="vault-header">
+    <div class="vault-title-section">
+      <div class="vault-title-row">
+        <span class="material-symbols-outlined vault-icon">inventory_2</span>
+        <h1 class="vault-title">Evidence Vault</h1>
+      </div>
+      <p class="vault-subtitle">Forensic evidence repository — blockchain-verified integrity</p>
+    </div>
+    <button class="vault-upload-btn" (click)="navigateToUpload()">
+      <span class="material-symbols-outlined">upload_file</span>
+      <span>Upload Evidence</span>
+    </button>
+  </div>
+
+  <!-- Filters Panel -->
+  <div class="filters-panel">
+    <div class="filter-search">
+      <span class="material-symbols-outlined filter-search-icon">search</span>
+      <mat-form-field appearance="outline" class="filter-field filter-field-search">
+        <input matInput [(ngModel)]="filterText" (ngModelChange)="applyFilter()" placeholder="Search by filename, hash, or metadata...">
+      </mat-form-field>
+    </div>
+
+    <div class="filter-selects">
+      <mat-form-field appearance="outline" class="filter-field">
+        <mat-label>Status</mat-label>
+        <mat-select [(ngModel)]="statusFilter" (ngModelChange)="applyFilter()">
+          <mat-option value="">All Statuses</mat-option>
+          @for (status of statusOptions; track status) {
+            <mat-option [value]="status">{{ formatStatus(status) }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="filter-field">
+        <mat-label>Category</mat-label>
+        <mat-select [(ngModel)]="categoryFilter" (ngModelChange)="applyFilter()">
+          <mat-option value="">All Categories</mat-option>
+          @for (cat of categoryOptions; track cat) {
+            <mat-option [value]="cat">{{ formatStatus(cat) }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      @if (filterText || statusFilter || categoryFilter) {
+        <button class="filter-clear-btn" (click)="clearFilters()" aria-label="Clear filters">
+          <span class="material-symbols-outlined">filter_list_off</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  @if (isLoading) {
+    <div class="vault-loading">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p class="vault-loading-text">Scanning evidence vault...</p>
+    </div>
+  }
+
+  <!-- Evidence Table -->
+  @if (!isLoading) {
+    <div class="vault-table-panel">
+      <div class="vault-table-header">
+        <div class="table-header-left">
+          <span class="table-dot"></span>
+          <span class="table-header-label">Forensic Evidence Registry</span>
+        </div>
+        <span class="table-record-count">{{ dataSource.filteredData.length }} records</span>
+      </div>
+
+      <div class="vault-table-container">
+        <table mat-table [dataSource]="dataSource" matSort aria-label="Evidence items table" class="vault-table"
+               [trackBy]="trackEvidence">
+
+          <!-- Filename Column -->
+          <ng-container matColumnDef="originalFilename">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>FILE NAME</th>
+            <td mat-cell *matCellDef="let element">
+              <div class="filename-cell">
+                <span class="material-symbols-outlined file-icon">description</span>
+                <span class="filename-text">{{ element.originalFilename }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Category Column -->
+          <ng-container matColumnDef="category">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>CATEGORY</th>
+            <td mat-cell *matCellDef="let element">
+              <span class="category-badge">{{ formatStatus(element.category) }}</span>
+            </td>
+          </ng-container>
+
+          <!-- File Size Column -->
+          <ng-container matColumnDef="fileSize">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>SIZE</th>
+            <td mat-cell *matCellDef="let element">
+              <span class="size-text">{{ formatFileSize(element.fileSize) }}</span>
+            </td>
+          </ng-container>
+
+          <!-- Status Column -->
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>STATUS</th>
+            <td mat-cell *matCellDef="let element">
+              <span class="status-badge" [ngClass]="getStatusColor(element.status)">
+                <span class="status-dot"></span>
+                {{ formatStatus(element.status) }}
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- Uploaded At Column -->
+          <ng-container matColumnDef="uploadedAt">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>TIMESTAMP</th>
+            <td mat-cell *matCellDef="let element">
+              <span class="timestamp-text">{{ element.uploadedAt | date:'medium' }}</span>
+            </td>
+          </ng-container>
+
+          <!-- Actions Column -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>ACTIONS</th>
+            <td mat-cell *matCellDef="let element">
+              <button class="action-btn" (click)="viewEvidence(element); $event.stopPropagation()" matTooltip="View details" aria-label="View evidence details">
+                <span class="material-symbols-outlined">open_in_new</span>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="evidence-row" (click)="viewEvidence(row)"></tr>
+
+          <!-- No data row -->
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell no-data-cell" [attr.colspan]="displayedColumns.length">
+              <div class="no-data-content">
+                <span class="material-symbols-outlined no-data-icon">folder_off</span>
+                @if (dataSource.filter) {
+                  <span>No evidence items match the current filters.</span>
+                } @else {
+                  <span>No evidence items found. Upload your first evidence item.</span>
+                }
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <mat-paginator [pageSizeOptions]="[10, 25, 50]" showFirstLastButtons aria-label="Select page of evidence items"></mat-paginator>
+    </div>
+  }
+</div>

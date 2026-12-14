@@ -1,0 +1,203 @@
+// =============================================================================
+// Forensic Summary Component
+// =============================================================================
+
+:host {
+  display: block;
+}
+
+.forensic-summary-container {
+  background: rgba(17, 24, 39, 0.6);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(136, 147, 145, 0.2);
+  border-radius: 8px;
+  padding: 20px;
+  transition: border-color 0.3s ease;
+
+  &:hover {
+    border-color: rgba(128, 213, 203, 0.2);
+  }
+
+  @supports not (backdrop-filter: blur(20px)) {
+    background: rgba(17, 24, 39, 0.95);
+  }
+}
+
+// =============================================================================
+// Panel Header
+// =============================================================================
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(62, 73, 71, 0.3);
+  flex-wrap: wrap;
+}
+
+.panel-icon {
+  font-size: 20px;
+  color: var(--ev-accent-primary, #80d5cb);
+}
+
+.panel-title {
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ev-text-primary, #e0e3e1);
+  margin: 0;
+}
+
+// =============================================================================
+// Summary Metadata (Provider Badge + Timestamp)
+// =============================================================================
+
+.summary-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
+.provider-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  cursor: default;
+
+  .provider-icon {
+    font-size: 14px;
+  }
+
+  &.provider-groq {
+    background: rgba(128, 213, 203, 0.12);
+    color: #80d5cb;
+    border: 1px solid rgba(128, 213, 203, 0.3);
+  }
+
+  &.provider-template {
+    background: rgba(136, 147, 145, 0.1);
+    color: var(--ev-text-secondary, #bdc9c6);
+    border: 1px solid rgba(136, 147, 145, 0.3);
+  }
+}
+
+.timestamp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--ev-text-muted, #889391);
+  cursor: default;
+
+  .material-symbols-outlined {
+    font-size: 13px;
+  }
+}
+
+// =============================================================================
+// Sections Container (Groq AI structured output)
+// =============================================================================
+
+.sections-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.summary-section {
+  padding: 16px;
+  border-radius: 6px;
+  background: rgba(11, 15, 14, 0.4);
+  border: 1px solid rgba(62, 73, 71, 0.25);
+  border-left: 3px solid var(--ev-accent-primary, #80d5cb);
+  transition: border-color 0.2s ease, background 0.2s ease;
+
+  &:hover {
+    border-color: rgba(128, 213, 203, 0.4);
+    background: rgba(11, 15, 14, 0.5);
+  }
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.section-icon {
+  font-size: 18px;
+  color: var(--ev-accent-primary, #80d5cb);
+}
+
+.section-title {
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ev-text-primary, #e0e3e1);
+  margin: 0;
+}
+
+.section-content {
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--ev-text-secondary, #bdc9c6);
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+// =============================================================================
+// Plain Text Fallback
+// =============================================================================
+
+.plain-text-container {
+  padding: 4px 0;
+}
+
+.plain-text-content {
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--ev-text-secondary, #bdc9c6);
+  margin: 0;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+// =============================================================================
+// Responsive
+// =============================================================================
+
+@media (max-width: 768px) {
+  .panel-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .summary-meta {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .summary-section {
+    padding: 12px;
+  }
+}

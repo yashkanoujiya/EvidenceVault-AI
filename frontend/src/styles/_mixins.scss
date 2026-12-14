@@ -1,0 +1,223 @@
+// =============================================================================
+// Shared SCSS Mixins Library — EvidenceVault AI Enterprise Forensic Theme
+// =============================================================================
+// Reusable mixins for consistent application of enterprise design patterns
+// across all feature modules.
+
+// =============================================================================
+// Card Mixins
+// =============================================================================
+
+/// Glass-morphism card base with backdrop-filter and fallback for unsupported browsers.
+@mixin ev-card() {
+  background: rgba(16, 20, 20, 0.6);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(15, 118, 110, 0.15);
+  border-radius: var(--ev-radius-lg, 12px);
+  box-shadow: var(--ev-elevation-2, 0 4px 6px rgba(0, 0, 0, 0.3), 0 2px 4px rgba(0, 0, 0, 0.2));
+  transition: box-shadow var(--ev-duration-normal, 250ms) var(--ev-easing-default, cubic-bezier(0.4, 0, 0.2, 1)),
+              border-color var(--ev-duration-normal, 250ms) var(--ev-easing-default, cubic-bezier(0.4, 0, 0.2, 1)),
+              transform var(--ev-duration-normal, 250ms) var(--ev-easing-default, cubic-bezier(0.4, 0, 0.2, 1));
+
+  @supports not (backdrop-filter: blur(20px)) {
+    background: rgba(16, 20, 20, 0.95);
+  }
+}
+
+/// Elevation change on hover for cards.
+@mixin ev-card-hover() {
+  &:hover {
+    box-shadow: var(--ev-elevation-3, 0 10px 15px rgba(0, 0, 0, 0.3), 0 4px 6px rgba(0, 0, 0, 0.2));
+    border-color: var(--ev-border-default, rgba(148, 163, 184, 0.2));
+  }
+}
+
+/// Interactive card with cursor pointer and translateY on hover.
+@mixin ev-card-interactive() {
+  cursor: pointer;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--ev-elevation-3, 0 10px 15px rgba(0, 0, 0, 0.3), 0 4px 6px rgba(0, 0, 0, 0.2));
+    border-color: var(--ev-border-default, rgba(148, 163, 184, 0.2));
+  }
+}
+
+// =============================================================================
+// Layout Mixins
+// =============================================================================
+
+/// Standard page container with max-width, auto margins, and padding.
+@mixin ev-page-container() {
+  max-width: 1600px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: var(--ev-space-6, 24px);
+}
+
+/// CSS Grid layout with configurable columns and gap.
+/// @param {Number} $columns [4] - Number of grid columns
+/// @param {String} $gap [var(--ev-space-5, 20px)] - Grid gap value
+@mixin ev-grid($columns: 4, $gap: var(--ev-space-5, 20px)) {
+  display: grid;
+  grid-template-columns: repeat($columns, 1fr);
+  gap: $gap;
+}
+
+/// Flexbox centering on both axes.
+@mixin ev-flex-center() {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+// =============================================================================
+// Typography Mixins
+// =============================================================================
+
+/// Heading typography with Inter font family.
+@mixin ev-heading() {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ev-text-primary, #f1f5f9);
+}
+
+/// Body text typography with Inter font family.
+@mixin ev-body-text() {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-weight: 400;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ev-text-secondary, #94a3b8);
+}
+
+/// Caption typography for small labels and metadata.
+@mixin ev-caption() {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-weight: 400;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--ev-text-muted, #64748b);
+}
+
+/// Monospace typography for data, codes, hashes, and file paths.
+@mixin ev-mono() {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-weight: 400;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--ev-text-primary, #f1f5f9);
+}
+
+// =============================================================================
+// Effect Mixins
+// =============================================================================
+
+/// Colored glow effect with intensity levels.
+/// @param {String} $color [var(--ev-accent-primary, #06b6d4)] - Glow color
+/// @param {String} $intensity [medium] - Glow intensity: low (4px), medium (8px), high (16px)
+@mixin ev-glow($color: var(--ev-accent-primary, #06b6d4), $intensity: medium) {
+  $spread: 8px;
+
+  @if $intensity == low {
+    $spread: 4px;
+  } @else if $intensity == high {
+    $spread: 16px;
+  }
+
+  box-shadow: 0 0 $spread $color, 0 0 ($spread * 2) $color;
+
+  @media (prefers-reduced-motion: reduce) {
+    box-shadow: none;
+    border-color: $color;
+  }
+}
+
+/// Glass effect with backdrop-filter blur and semi-transparent background.
+@mixin ev-glass() {
+  background: rgba(16, 20, 20, 0.6);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+
+  @supports not (backdrop-filter: blur(20px)) {
+    background: rgba(16, 20, 20, 0.95);
+  }
+}
+
+/// Gradient border effect using accent colors.
+@mixin ev-gradient-border() {
+  position: relative;
+  border: 1px solid transparent;
+  background-clip: padding-box;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      135deg,
+      var(--ev-accent-primary, #06b6d4),
+      var(--ev-accent-secondary, #14b8a6),
+      var(--ev-accent-tertiary, #8b5cf6)
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+}
+
+/// CSS keyframe fade-in animation with configurable delay.
+/// @param {String} $delay [0ms] - Animation delay before fade-in starts
+@mixin ev-fade-in($delay: 0ms) {
+  animation: evFadeIn var(--ev-duration-normal, 250ms) var(--ev-easing-default, cubic-bezier(0.4, 0, 0.2, 1)) $delay both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/// Keyframe definition for fade-in animation.
+@keyframes evFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// =============================================================================
+// Responsive Breakpoint Mixins
+// =============================================================================
+
+/// Mobile breakpoint: max-width 768px.
+@mixin ev-mobile() {
+  @media (max-width: 768px) {
+    @content;
+  }
+}
+
+/// Tablet breakpoint: max-width 1024px.
+@mixin ev-tablet() {
+  @media (max-width: 1024px) {
+    @content;
+  }
+}
+
+/// Desktop breakpoint: min-width 1025px.
+@mixin ev-desktop() {
+  @media (min-width: 1025px) {
+    @content;
+  }
+}

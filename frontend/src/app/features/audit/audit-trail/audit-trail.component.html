@@ -1,0 +1,191 @@
+<div class="audit-container">
+
+  <!-- Header -->
+  <div class="audit-header">
+    <div class="audit-title-section">
+      <span class="material-symbols-outlined audit-icon">history_edu</span>
+      <div>
+        <h1 class="audit-title">Audit Intelligence Center</h1>
+        <p class="audit-subtitle">Immutable forensic activity timeline — all system events</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters Panel -->
+  <div class="filters-panel">
+    <form [formGroup]="filterForm" class="filter-form">
+      <div class="filter-row">
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>Action Type</mat-label>
+          <mat-select formControlName="actionType">
+            <mat-option value="">All Actions</mat-option>
+            @for (action of actionTypes; track action) {
+              <mat-option [value]="action">{{ formatActionType(action) }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>User ID</mat-label>
+          <input matInput formControlName="userId" placeholder="Filter by user...">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>Resource Type</mat-label>
+          <mat-select formControlName="resourceType">
+            <mat-option value="">All Resources</mat-option>
+            @for (resource of resourceTypes; track resource) {
+              <mat-option [value]="resource">{{ resource | titlecase }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>Resource ID</mat-label>
+          <input matInput formControlName="resourceId" placeholder="Filter by resource...">
+        </mat-form-field>
+      </div>
+
+      <div class="filter-row">
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>Start Date</mat-label>
+          <input matInput [matDatepicker]="startPicker" formControlName="startDate">
+          <mat-datepicker-toggle matIconSuffix [for]="startPicker"></mat-datepicker-toggle>
+          <mat-datepicker #startPicker></mat-datepicker>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>End Date</mat-label>
+          <input matInput [matDatepicker]="endPicker" formControlName="endDate">
+          <mat-datepicker-toggle matIconSuffix [for]="endPicker"></mat-datepicker-toggle>
+          <mat-datepicker #endPicker></mat-datepicker>
+        </mat-form-field>
+
+        <div class="filter-actions">
+          <button class="filter-apply-btn" (click)="applyFilters()">
+            <span class="material-symbols-outlined">filter_list</span>
+            Apply
+          </button>
+          <button class="filter-reset-btn" (click)="resetFilters()">
+            <span class="material-symbols-outlined">filter_list_off</span>
+            Reset
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Error -->
+  @if (errorMessage()) {
+    <div class="error-panel">
+      <span class="material-symbols-outlined">error</span>
+      <span>{{ errorMessage() }}</span>
+    </div>
+  }
+
+  <!-- Loading -->
+  @if (isLoading()) {
+    <div class="loading-container">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p class="loading-text">Scanning audit logs...</p>
+    </div>
+  }
+
+  <!-- Audit Table -->
+  @if (!isLoading()) {
+    <div class="audit-table-panel">
+      <div class="table-panel-header">
+        <div class="table-header-left">
+          <span class="table-dot"></span>
+          <span class="table-header-label">Forensic Activity Log</span>
+        </div>
+        <span class="table-record-count">{{ totalRecords() }} events</span>
+      </div>
+
+      <div class="table-container">
+        <table mat-table [dataSource]="dataSource" matSort class="audit-table"
+               [trackBy]="trackAuditEntry">
+
+          <!-- Timestamp -->
+          <ng-container matColumnDef="timestamp">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>TIMESTAMP</th>
+            <td mat-cell *matCellDef="let entry">
+              <span class="timestamp-text">{{ formatTimestamp(entry.timestamp) }}</span>
+            </td>
+          </ng-container>
+
+          <!-- Action Type -->
+          <ng-container matColumnDef="actionType">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>ACTION</th>
+            <td mat-cell *matCellDef="let entry">
+              <span class="action-chip" [attr.data-action]="entry.actionType">
+                {{ formatActionType(entry.actionType) }}
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- User -->
+          <ng-container matColumnDef="userName">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>USER</th>
+            <td mat-cell *matCellDef="let entry">
+              <span class="user-text" [matTooltip]="entry.userId">
+                {{ entry.userName || entry.userEmail || entry.userId }}
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- Resource Type -->
+          <ng-container matColumnDef="resourceType">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>RESOURCE</th>
+            <td mat-cell *matCellDef="let entry">
+              <span class="resource-type-text">{{ entry.resourceType | titlecase }}</span>
+            </td>
+          </ng-container>
+
+          <!-- Resource ID -->
+          <ng-container matColumnDef="resourceId">
+            <th mat-header-cell *matHeaderCellDef>RESOURCE ID</th>
+            <td mat-cell *matCellDef="let entry">
+              <span class="resource-id" [matTooltip]="entry.resourceId">
+                {{ entry.resourceId | slice:0:12 }}...
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- Outcome -->
+          <ng-container matColumnDef="outcome">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>OUTCOME</th>
+            <td mat-cell *matCellDef="let entry">
+              <span class="outcome-badge" [ngClass]="getOutcomeClass(entry.outcome)">
+                <span class="outcome-dot"></span>
+                {{ entry.outcome | titlecase }}
+              </span>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="audit-row"></tr>
+
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell no-data-cell" [attr.colspan]="displayedColumns.length">
+              <div class="no-data-content">
+                <span class="material-symbols-outlined no-data-icon">inbox</span>
+                <span>No audit log entries found matching the current filters.</span>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <mat-paginator
+        [length]="totalRecords()"
+        [pageSize]="pageSize()"
+        [pageIndex]="currentPage()"
+        [pageSizeOptions]="[10, 25, 50, 100]"
+        (page)="onPageChange($event)"
+        showFirstLastButtons
+        aria-label="Select page of audit log entries">
+      </mat-paginator>
+    </div>
+  }
+</div>

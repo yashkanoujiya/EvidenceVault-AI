@@ -1,0 +1,175 @@
+<div class="admin-overview-container">
+
+  <!-- Header strip ----------------------------------------------------------->
+  <header class="overview-header">
+    <div class="overview-header-titles">
+      <div class="overview-header-title-row">
+        <h1 class="overview-title">Admin Command Center</h1>
+        <span class="overview-title-divider"></span>
+        <p class="overview-title-tagline">Overview · System Telemetry</p>
+      </div>
+
+      <nav class="overview-breadcrumb" aria-label="Page breadcrumb">
+        <span class="overview-breadcrumb-segment">Operations</span>
+        <span class="material-symbols-outlined overview-breadcrumb-chevron">chevron_right</span>
+        <span class="overview-breadcrumb-segment">Admin</span>
+        <span class="material-symbols-outlined overview-breadcrumb-chevron">chevron_right</span>
+        <span class="overview-breadcrumb-segment is-current">Overview</span>
+      </nav>
+    </div>
+
+    <div class="overview-session-pill" aria-hidden="true">
+      <span class="overview-session-pill-text">Session Encrypted · Node 104.22.1</span>
+      <span class="overview-session-pill-dot"></span>
+    </div>
+  </header>
+
+  <!-- Optional error banner (non-blocking) ----------------------------------->
+  @if (errorMessage()) {
+    <div class="overview-error-banner" role="alert">
+      <span class="material-symbols-outlined">error</span>
+      <span>{{ errorMessage() }}</span>
+      <button type="button" class="overview-error-retry" (click)="loadOverview()">Retry</button>
+    </div>
+  }
+
+  <!-- KPI grid (top row) ----------------------------------------------------->
+  <section class="overview-kpi-grid" aria-label="Key performance indicators">
+    @for (card of kpiCards(); track trackKpi($index, card)) {
+      <article class="overview-kpi-card glass-panel">
+        <div class="overview-kpi-card-top">
+          <span class="overview-kpi-icon material-symbols-outlined">{{ card.icon }}</span>
+          <span class="overview-kpi-badge">{{ card.badge }}</span>
+        </div>
+
+        <div class="overview-kpi-card-body">
+          <div class="overview-kpi-value">{{ card.value }}</div>
+          <div class="overview-kpi-card-meta">
+            <span class="overview-kpi-label">{{ card.label }}</span>
+            <span class="overview-kpi-hint">{{ card.hint }}</span>
+          </div>
+        </div>
+      </article>
+    }
+  </section>
+
+  <!-- Middle row: audit feed + system telemetry ------------------------------>
+  <section class="overview-middle-row">
+
+    <!-- Live audit feed (left) -->
+    <div class="overview-audit-panel glass-panel">
+      <header class="overview-panel-header">
+        <h2 class="overview-panel-title">Audit Telemetry · Live Feed</h2>
+        <div class="overview-panel-dots" aria-hidden="true">
+          <span class="overview-panel-dot is-dim"></span>
+          <span class="overview-panel-dot is-active"></span>
+          <span class="overview-panel-dot is-dim"></span>
+        </div>
+      </header>
+
+      <div class="overview-audit-table-scroller">
+        <table class="overview-audit-table">
+          <thead>
+            <tr>
+              <th scope="col">Timestamp</th>
+              <th scope="col">Severity</th>
+              <th scope="col">Action Type</th>
+              <th scope="col">Operator</th>
+              <th scope="col">Outcome</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (isLoading() && auditEvents().length === 0) {
+              <tr class="overview-audit-empty-row">
+                <td colspan="5">
+                  <div class="overview-audit-empty">
+                    <span class="material-symbols-outlined">sync</span>
+                    <span>Loading audit feed…</span>
+                  </div>
+                </td>
+              </tr>
+            } @else if (auditEvents().length === 0) {
+              <tr class="overview-audit-empty-row">
+                <td colspan="5">
+                  <div class="overview-audit-empty">
+                    <span class="material-symbols-outlined">inbox</span>
+                    <span>No audit events recorded yet.</span>
+                  </div>
+                </td>
+              </tr>
+            } @else {
+              @for (event of auditEvents(); track trackEvent($index, event)) {
+                <tr class="overview-audit-row">
+                  <td class="overview-audit-cell-timestamp">{{ formatTimestamp(event.createdAt) }}</td>
+                  <td>
+                    <span class="overview-audit-severity-dot"
+                          [class.is-warning]="getOutcomeClass(event.outcome) !== 'outcome-success'"></span>
+                  </td>
+                  <td>
+                    <span class="overview-audit-pill">{{ getActionLabel(event.actionType) }}</span>
+                  </td>
+                  <td class="overview-audit-cell-operator">{{ getOperatorLabel(event) }}</td>
+                  <td>
+                    <span class="overview-audit-outcome" [class]="getOutcomeClass(event.outcome)">
+                      {{ event.outcome | uppercase }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- System telemetry (right) -->
+    <aside class="overview-telemetry-panel glass-panel" aria-label="System telemetry">
+      <h2 class="overview-panel-title overview-telemetry-title">System Telemetry</h2>
+
+      <ul class="overview-telemetry-list">
+        @for (bar of systemHealth; track trackHealth($index, bar)) {
+          <li class="overview-telemetry-item">
+            <div class="overview-telemetry-item-head">
+              <span class="overview-telemetry-label">{{ bar.label }}</span>
+              <span class="overview-telemetry-status"
+                    [class.is-warning]="bar.warning">{{ bar.status }}</span>
+            </div>
+            <div class="overview-telemetry-track">
+              <div class="overview-telemetry-fill"
+                   [class.is-warning]="bar.warning"
+                   [style.width.%]="bar.percent"></div>
+            </div>
+          </li>
+        }
+      </ul>
+
+      <!-- Decorative radar -->
+      <div class="overview-telemetry-radar" aria-hidden="true">
+        <div class="overview-radar-ring overview-radar-ring--outer">
+          <div class="overview-radar-ring overview-radar-ring--mid">
+            <div class="overview-radar-ring overview-radar-ring--inner"></div>
+          </div>
+        </div>
+        <div class="overview-radar-sweeper"></div>
+        <div class="overview-radar-crosshair overview-radar-crosshair--horizontal"></div>
+        <div class="overview-radar-crosshair overview-radar-crosshair--vertical"></div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- Bottom row: quick actions ---------------------------------------------->
+  <section class="overview-quick-actions" aria-label="Quick actions">
+    @for (action of quickActions; track trackQuickAction($index, action)) {
+      <a class="overview-quick-action glass-panel"
+         [class.is-warning]="action.warning"
+         [routerLink]="action.route">
+        <span class="material-symbols-outlined overview-quick-action-icon">{{ action.icon }}</span>
+        <div class="overview-quick-action-text">
+          <p class="overview-quick-action-title">{{ action.title }}</p>
+          <p class="overview-quick-action-hint">{{ action.hint }}</p>
+        </div>
+      </a>
+    }
+  </section>
+
+</div>

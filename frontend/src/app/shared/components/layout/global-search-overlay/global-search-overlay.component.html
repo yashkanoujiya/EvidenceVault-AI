@@ -1,0 +1,115 @@
+<div
+  class="search-overlay"
+  [class.mobile]="isMobile()"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-labelledby]="headingId"
+>
+  <!-- Visually hidden heading for accessibility (aria-labelledby target) -->
+  <h2 [id]="headingId" class="sr-only">Search</h2>
+
+  <!-- Search input header -->
+  <div class="search-overlay-header">
+    <span class="material-symbols-outlined search-overlay-icon">search</span>
+    <input
+      #searchInput
+      type="text"
+      class="search-overlay-input"
+      placeholder="Search across all forensic nodes…"
+      [formControl]="searchControl"
+      autocomplete="off"
+      aria-label="Search query"
+      (keydown)="onInputKeydown($event)"
+    />
+    @if (loading()) {
+      <mat-spinner diameter="20" class="search-overlay-spinner"></mat-spinner>
+    }
+    <button
+      type="button"
+      class="search-overlay-esc"
+      (click)="close()"
+      aria-label="Close search"
+    >ESC</button>
+  </div>
+
+  <!-- Results body -->
+  <div class="search-overlay-body">
+    <!-- Hint message for too short / too long queries -->
+    @if (showHint()) {
+      <p class="search-overlay-hint" aria-live="polite">{{ hintMessage() }}</p>
+    }
+
+    <!-- Error message (preserves previous results below) -->
+    @if (error() && !showHint()) {
+      <p class="search-overlay-error" role="alert">{{ error() }}</p>
+    }
+
+    <!-- Loading indicator (only when no hint is shown and no error) -->
+    @if (loading() && !showHint() && !error()) {
+      <div class="search-overlay-loading">
+        <mat-spinner diameter="32"></mat-spinner>
+        <p>Searching…</p>
+      </div>
+    }
+
+    <!-- Empty state -->
+    @if (isEmpty()) {
+      <p class="search-overlay-empty">No results found for "{{ trimmedQuery() }}"</p>
+    }
+
+    <!-- Grouped results (always shown even during error — preserves previous results) -->
+    @if (resultGroups().length > 0 && !showHint()) {
+      @for (group of resultGroups(); track group.key; let gi = $index) {
+        <section
+          class="search-overlay-group"
+          role="group"
+          [attr.aria-labelledby]="'search-group-' + group.key"
+        >
+          <h3 [id]="'search-group-' + group.key" class="search-overlay-group-label">
+            {{ group.label }}
+          </h3>
+          @for (item of group.items; track item.id; let ii = $index) {
+            <button
+              #resultItem
+              type="button"
+              class="search-overlay-result"
+              [class.is-active]="activeIndex() === getFlatIndex(gi, ii)"
+              [attr.tabindex]="activeIndex() === getFlatIndex(gi, ii) ? 0 : -1"
+              (click)="activateResult(item)"
+              (keydown)="onResultKeydown($event, getFlatIndex(gi, ii))"
+            >
+              <div class="search-overlay-result-icon">
+                <span class="material-symbols-outlined">{{ getEntityIcon(item.type) }}</span>
+              </div>
+              <div class="search-overlay-result-content">
+                <p class="search-overlay-result-title">{{ item.title }}</p>
+                @if (item.subtitle) {
+                  <p class="search-overlay-result-subtitle">{{ item.subtitle }}</p>
+                }
+              </div>
+              <span class="search-overlay-result-badge">{{ item.type | uppercase }}</span>
+            </button>
+          }
+        </section>
+      }
+    }
+  </div>
+
+  <!-- Footer with keyboard navigation hints -->
+  <div class="search-overlay-footer">
+    <span class="search-overlay-hint-chip">
+      <span class="material-symbols-outlined">keyboard_arrow_up</span>
+      <span class="material-symbols-outlined">keyboard_arrow_down</span>
+      Navigate
+    </span>
+    <span class="search-overlay-hint-chip">
+      <span class="material-symbols-outlined">keyboard_return</span>
+      Open
+    </span>
+    <span class="search-overlay-hint-chip">
+      <span class="search-overlay-esc-small">ESC</span>
+      Close
+    </span>
+    <span class="search-overlay-status">SYSTEM ONLINE</span>
+  </div>
+</div>

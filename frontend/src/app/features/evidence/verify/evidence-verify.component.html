@@ -1,0 +1,131 @@
+<div class="verify-container">
+
+  <!-- Loading State -->
+  @if (isLoading) {
+    <div class="loading-container">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p class="loading-text">Loading evidence data...</p>
+    </div>
+  }
+
+  @if (!isLoading && evidence) {
+
+    <!-- Evidence Info Panel -->
+    <div class="glass-panel verify-info-panel">
+      <div class="panel-header">
+        <span class="material-symbols-outlined panel-icon">account_balance_wallet</span>
+        <h2 class="panel-title">Blockchain Integrity Verification</h2>
+      </div>
+
+      <div class="evidence-summary">
+        <div class="summary-item">
+          <span class="summary-label">FILE</span>
+          <span class="summary-value">{{ evidence.originalFilename }}</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">CATEGORY</span>
+          <span class="summary-value">{{ evidence.category }}</span>
+        </div>
+        <div class="summary-item full-width">
+          <span class="summary-label">SHA-256 HASH</span>
+          <span class="summary-value hash-value">{{ evidence.sha256Hash }}</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">STATUS</span>
+          <span class="summary-value">{{ evidence.status }}</span>
+        </div>
+      </div>
+
+      <div class="verify-action-section">
+        <p class="verify-description">
+          Verification compares the current SHA-256 hash against the blockchain-registered integrity proof to detect tampering.
+        </p>
+        <button class="verify-btn" (click)="verify()" [disabled]="isVerifying">
+          @if (isVerifying) {
+            <mat-spinner diameter="18" class="btn-spinner"></mat-spinner>
+            <span>Verifying...</span>
+          } @else {
+            <span class="material-symbols-outlined">security</span>
+            <span>Initiate Verification</span>
+          }
+        </button>
+      </div>
+    </div>
+
+    <!-- Verification Result -->
+    @if (verificationResult) {
+      <div class="glass-panel result-panel" [ngClass]="{ 'result-verified': isVerified, 'result-tampered': isTampered }">
+        <div class="result-header">
+          @if (isVerified) {
+            <span class="material-symbols-outlined result-icon result-icon-verified">check_circle</span>
+            <h2 class="result-title result-title-verified">Evidence Integrity Verified</h2>
+          }
+          @if (isTampered) {
+            <span class="material-symbols-outlined result-icon result-icon-tampered">warning</span>
+            <h2 class="result-title result-title-tampered">Tampering Detected</h2>
+          }
+        </div>
+
+        <div class="result-divider"></div>
+
+        <div class="result-details">
+          <div class="detail-row">
+            <span class="detail-label">STATUS</span>
+            <span class="detail-value" [ngClass]="{ 'value-verified': isVerified, 'value-tampered': isTampered }">
+              {{ verificationResult.status | uppercase }}
+            </span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">ORIGINAL HASH</span>
+            <span class="detail-value hash-value">{{ verificationResult.originalHash }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">CURRENT HASH</span>
+            <span class="detail-value hash-value">{{ verificationResult.currentHash }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">REGISTRATION TIMESTAMP</span>
+            <span class="detail-value">{{ verificationResult.timestamp | date:'full' }}</span>
+          </div>
+          @if (verificationResult.txHash) {
+            <div class="detail-row">
+              <span class="detail-label">TRANSACTION HASH</span>
+              <span class="detail-value hash-value">{{ verificationResult.txHash }}</span>
+            </div>
+          }
+          @if (verificationResult.blockNumber) {
+            <div class="detail-row">
+              <span class="detail-label">BLOCK NUMBER</span>
+              <span class="detail-value">{{ verificationResult.blockNumber }}</span>
+            </div>
+          }
+          @if (verificationResult.details) {
+            <div class="detail-row">
+              <span class="detail-label">DETAILS</span>
+              <span class="detail-value">{{ verificationResult.details }}</span>
+            </div>
+          }
+        </div>
+
+        @if (isTampered) {
+          <div class="tamper-warning">
+            <span class="material-symbols-outlined">report_problem</span>
+            <p>The current file hash does not match the blockchain-registered hash. This evidence may have been modified after registration. Investigate the chain of custody for unauthorized access.</p>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Navigation -->
+    <div class="nav-actions">
+      <button class="nav-btn" (click)="goBack()">
+        <span class="material-symbols-outlined">arrow_back</span>
+        Back to Evidence
+      </button>
+      <button class="nav-btn" (click)="goToList()">
+        <span class="material-symbols-outlined">list</span>
+        Evidence List
+      </button>
+    </div>
+  }
+</div>

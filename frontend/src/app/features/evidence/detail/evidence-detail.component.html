@@ -1,0 +1,364 @@
+<div class="detail-container">
+
+  <!-- Loading State -->
+  @if (isLoading) {
+    <div class="loading-container">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p class="loading-text">Loading forensic evidence data...</p>
+    </div>
+  }
+
+  @if (!isLoading && evidence) {
+
+    <!-- Header -->
+    <div class="detail-header">
+      <button class="back-btn" (click)="goBack()" aria-label="Go back to evidence list">
+        <span class="material-symbols-outlined">arrow_back</span>
+      </button>
+      <div class="header-info">
+        <h1 class="detail-title">{{ evidence.originalFilename }}</h1>
+        <span class="detail-hash">SHA-256: {{ evidence.sha256Hash | slice:0:16 }}...</span>
+      </div>
+      <span class="header-spacer"></span>
+      <div class="header-actions">
+        <button class="action-btn-outline" (click)="downloadEvidence()" [disabled]="isDownloading">
+          @if (isDownloading) {
+            <mat-spinner diameter="16" class="btn-spinner"></mat-spinner>
+          } @else {
+            <span class="material-symbols-outlined">download</span>
+          }
+          <span>Download</span>
+        </button>
+        <button class="action-btn-outline" (click)="viewReport()">
+          <span class="material-symbols-outlined">description</span>
+          <span>Report</span>
+        </button>
+        <button class="action-btn-primary" (click)="triggerVerification()" [disabled]="isVerifying">
+          @if (isVerifying) {
+            <mat-spinner diameter="16" class="btn-spinner"></mat-spinner>
+          } @else {
+            <span class="material-symbols-outlined">verified_user</span>
+          }
+          <span>Verify Integrity</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Verification Result Banner -->
+    @if (verificationResult) {
+      <div class="verification-banner" [ngClass]="{ 'banner-verified': verificationResult.status === 'verified', 'banner-tampered': verificationResult.status === 'tampered' }">
+        <span class="material-symbols-outlined banner-icon">{{ verificationResult.status === 'verified' ? 'check_circle' : 'warning' }}</span>
+        <div class="banner-content">
+          <span class="banner-label">{{ verificationResult.status === 'verified' ? 'INTEGRITY VERIFIED' : 'TAMPER DETECTED' }}</span>
+          <span class="banner-detail">
+            @if (verificationResult.status === 'verified') {
+              Evidence integrity confirmed. Original registration: {{ verificationResult.timestamp | date:'medium' }}
+            } @else {
+              WARNING: Evidence may have been tampered with. Hash mismatch detected.
+            }
+          </span>
+        </div>
+      </div>
+    }
+
+    <!-- Tabs -->
+    <mat-tab-group animationDuration="200ms" class="forensic-tabs">
+
+      <!-- Metadata Tab -->
+      <mat-tab label="Metadata">
+        <div class="tab-content">
+          <div class="panel glass-panel">
+            <div class="panel-header">
+              <span class="material-symbols-outlined panel-icon">fingerprint</span>
+              <h3 class="panel-title">Evidence Metadata</h3>
+            </div>
+            <div class="metadata-grid">
+              <div class="metadata-item">
+                <span class="meta-label">FILENAME</span>
+                <span class="meta-value">{{ evidence.originalFilename }}</span>
+              </div>
+              <div class="metadata-item">
+                <span class="meta-label">FILE TYPE</span>
+                <span class="meta-value">{{ evidence.fileType }}</span>
+              </div>
+              <div class="metadata-item">
+                <span class="meta-label">CATEGORY</span>
+                <span class="meta-value">
+                  <span class="category-chip">{{ evidence.category }}</span>
+                </span>
+              </div>
+              <div class="metadata-item">
+                <span class="meta-label">FILE SIZE</span>
+                <span class="meta-value">{{ formatFileSize(evidence.fileSize) }}</span>
+              </div>
+              <div class="metadata-item full-width">
+                <span class="meta-label">SHA-256 HASH</span>
+                <span class="meta-value hash-text">{{ evidence.sha256Hash }}</span>
+              </div>
+              <div class="metadata-item">
+                <span class="meta-label">STATUS</span>
+                <span class="meta-value">
+                  <span class="status-chip" [ngClass]="'status-' + evidence.status">
+                    {{ formatStatus(evidence.status) }}
+                    @if (evidence.analysisStatus && evidence.registrationStatus) {
+                      ? Analysis {{ formatStatus(evidence.analysisStatus) }}
+                      ? Registration {{ formatStatus(evidence.registrationStatus) }}
+                    }
+                  </span>
+                </span>
+              </div>
+              <div class="metadata-item">
+                <span class="meta-label">UPLOADED AT</span>
+                <span class="meta-value">{{ evidence.uploadedAt | date:'full' }}</span>
+              </div>
+              <div class="metadata-item">
+                <span class="meta-label">UPLOADED BY</span>
+                <span class="meta-value">{{ evidence.uploadedBy }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- AI Analysis Tab -->
+      <mat-tab label="AI Analysis">
+        <div class="tab-content">
+          @if (analysis) {
+            <!-- Heuristic score (uncalibrated) -->
+            <div class="panel glass-panel">
+              <div class="panel-header">
+                <span class="material-symbols-outlined panel-icon">psychology</span>
+                <h3 class="panel-title">Heuristic score (uncalibrated)</h3>
+              </div>
+              <div class="score-display">
+                <div class="score-ring" [ngClass]="getScoreColor(analysis.authenticityScore)">
+                  <span class="score-value">{{ analysis.authenticityScore }}</span>
+                  <span class="score-unit">/ 100</span>
+                </div>
+                <div class="score-info">
+                  <p class="score-description">
+                    This rule-based score cannot establish authenticity. Review the original file and individual findings.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Classifications -->
+            <div class="panel glass-panel">
+              <div class="panel-header">
+                <span class="material-symbols-outlined panel-icon">label</span>
+                <h3 class="panel-title">Classifications</h3>
+              </div>
+              <div class="classifications-list">
+                @for (classification of analysis.classifications; track classification) {
+                  <span class="classification-tag">{{ classification }}</span>
+                }
+              </div>
+            </div>
+
+            <!-- Extracted Text -->
+            @if (analysis.extractedText) {
+              <div class="panel glass-panel">
+                <div class="panel-header">
+                  <span class="material-symbols-outlined panel-icon">text_snippet</span>
+                  <h3 class="panel-title">Extracted Text (OCR)</h3>
+                </div>
+                <pre class="extracted-text">{{ analysis.extractedText }}</pre>
+              </div>
+            }
+
+            <!-- Metadata Analysis -->
+            <div class="panel glass-panel">
+              <div class="panel-header">
+                <span class="material-symbols-outlined panel-icon">info</span>
+                <h3 class="panel-title">Metadata Analysis</h3>
+              </div>
+              <div class="meta-analysis-grid">
+                <div class="meta-analysis-item">
+                  <span class="material-symbols-outlined meta-confidence-icon">{{ getConfidenceIcon(analysis.metadata.creationDate.confidence) }}</span>
+                  <div class="meta-analysis-content">
+                    <span class="meta-analysis-label">Creation Date</span>
+                    <span class="meta-analysis-value">
+                      {{ analysis.metadata.creationDate.value ? (analysis.metadata.creationDate.value | date:'medium') : 'Not available' }}
+                    </span>
+                    <span class="meta-analysis-confidence">{{ analysis.metadata.creationDate.confidence }}</span>
+                  </div>
+                </div>
+                <div class="meta-analysis-item">
+                  <span class="material-symbols-outlined meta-confidence-icon">{{ getConfidenceIcon(analysis.metadata.deviceInfo.confidence) }}</span>
+                  <div class="meta-analysis-content">
+                    <span class="meta-analysis-label">Device Info</span>
+                    <span class="meta-analysis-value">{{ analysis.metadata.deviceInfo.value || 'Not available' }}</span>
+                    <span class="meta-analysis-confidence">{{ analysis.metadata.deviceInfo.confidence }}</span>
+                  </div>
+                </div>
+                <div class="meta-analysis-item">
+                  <span class="material-symbols-outlined meta-confidence-icon">{{ getConfidenceIcon(analysis.metadata.geolocation.confidence) }}</span>
+                  <div class="meta-analysis-content">
+                    <span class="meta-analysis-label">Geolocation</span>
+                    <span class="meta-analysis-value">
+                      @if (analysis.metadata.geolocation.value) {
+                        Lat: {{ analysis.metadata.geolocation.value.lat }}, Lng: {{ analysis.metadata.geolocation.value.lng }}
+                      } @else {
+                        Not available
+                      }
+                    </span>
+                    <span class="meta-analysis-confidence">{{ analysis.metadata.geolocation.confidence }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Anomalies -->
+            @if (analysis.anomalies.length > 0) {
+              <div class="panel glass-panel anomaly-panel">
+                <div class="panel-header">
+                  <span class="material-symbols-outlined panel-icon panel-icon-warning">warning</span>
+                  <h3 class="panel-title">Detected Anomalies</h3>
+                  <span class="anomaly-count">{{ analysis.anomalies.length }}</span>
+                </div>
+                @for (anomaly of analysis.anomalies; track $index) {
+                  <div class="anomaly-item">
+                    <div class="anomaly-header">
+                      <span class="material-symbols-outlined anomaly-icon">report_problem</span>
+                      <span class="anomaly-type">{{ anomaly.type | titlecase }}</span>
+                    </div>
+                    <p class="anomaly-description">{{ anomaly.description }}</p>
+                    <span class="anomaly-region">
+                      Region: ({{ anomaly.region.x }}, {{ anomaly.region.y }}) — {{ anomaly.region.w }}×{{ anomaly.region.h }}
+                    </span>
+                  </div>
+                  @if (!$last) {
+                    <div class="anomaly-divider"></div>
+                  }
+                }
+              </div>
+            }
+
+            <!-- Forensic Summary -->
+            @if (analysis.forensicSummary) {
+              <div class="panel glass-panel">
+                <app-forensic-summary
+                  [summaryText]="analysis.forensicSummary"
+                  [summaryMetadata]="analysis.summaryMetadata">
+                </app-forensic-summary>
+              </div>
+            }
+          } @else {
+            <div class="no-data-state">
+              <span class="material-symbols-outlined no-data-icon">analytics</span>
+              <p>AI analysis is not yet available for this evidence item.</p>
+            </div>
+          }
+        </div>
+      </mat-tab>
+
+      <!-- Integrity Proof Tab -->
+      <mat-tab label="Integrity Proof">
+        <div class="tab-content">
+          @if (integrityProof) {
+            <div class="panel glass-panel">
+              <div class="panel-header">
+                <span class="material-symbols-outlined panel-icon">account_balance_wallet</span>
+                <h3 class="panel-title">Blockchain Integrity Proof</h3>
+              </div>
+
+              <div class="proof-status-badge" [ngClass]="'proof-' + integrityProof.status">
+                <span class="material-symbols-outlined">
+                  @switch (integrityProof.status) {
+                    @case ('confirmed') { verified }
+                    @case ('pending') { hourglass_empty }
+                    @case ('failed') { error }
+                  }
+                </span>
+                <span>{{ integrityProof.status | titlecase }}</span>
+              </div>
+
+              <div class="metadata-grid">
+                <div class="metadata-item full-width">
+                  <span class="meta-label">SHA-256 HASH</span>
+                  <span class="meta-value hash-text">{{ integrityProof.sha256Hash }}</span>
+                </div>
+                <div class="metadata-item full-width">
+                  <span class="meta-label">TRANSACTION HASH</span>
+                  <span class="meta-value hash-text">{{ integrityProof.txHash }}</span>
+                </div>
+                <div class="metadata-item">
+                  <span class="meta-label">BLOCK NUMBER</span>
+                  <span class="meta-value">{{ integrityProof.blockNumber }}</span>
+                </div>
+                <div class="metadata-item">
+                  <span class="meta-label">REGISTERED AT</span>
+                  <span class="meta-value">{{ integrityProof.registeredAt | date:'full' }}</span>
+                </div>
+              </div>
+            </div>
+          } @else {
+            <div class="no-data-state">
+              <span class="material-symbols-outlined no-data-icon">link</span>
+              <p>Blockchain integrity proof is not yet available for this evidence item.</p>
+            </div>
+          }
+        </div>
+      </mat-tab>
+
+      <!-- Chain of Custody Tab -->
+      <mat-tab label="Chain of Custody">
+        <div class="tab-content">
+          @if (chainOfCustody.length > 0) {
+            <div class="panel glass-panel">
+              <div class="panel-header">
+                <span class="material-symbols-outlined panel-icon">link</span>
+                <h3 class="panel-title">Chain of Custody Timeline</h3>
+                <span class="header-spacer"></span>
+                <button class="action-btn-outline" (click)="downloadChainOfCustody()">
+                  <span class="material-symbols-outlined">download</span>
+                  <span>Export</span>
+                </button>
+              </div>
+              <div class="timeline">
+                @for (entry of chainOfCustody; track entry._id) {
+                  <div class="timeline-entry">
+                    <div class="timeline-marker">
+                      <div class="marker-dot"></div>
+                      @if (!$last) {
+                        <div class="marker-line"></div>
+                      }
+                    </div>
+                    <div class="timeline-content">
+                      <div class="timeline-header">
+                        <span class="timeline-action">{{ entry.action }}</span>
+                        <span class="timeline-time">{{ entry.timestamp | date:'medium' }}</span>
+                      </div>
+                      <div class="timeline-details">
+                        <span class="timeline-actor">Actor: {{ entry.actorId }}</span>
+                        @if (entry.details && (entry.details | keyvalue).length > 0) {
+                          <div class="timeline-extra">
+                            @for (detail of entry.details | keyvalue; track detail.key) {
+                              <span class="detail-item">{{ detail.key }}: {{ detail.value }}</span>
+                            }
+                          </div>
+                        }
+                      </div>
+                      @if (entry.previousEntryHash) {
+                        <span class="timeline-hash" [matTooltip]="entry.previousEntryHash">
+                          <span class="material-symbols-outlined hash-link-icon">link</span>
+                          {{ entry.previousEntryHash | slice:0:16 }}...
+                        </span>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          } @else {
+            <div class="no-data-state">
+              <span class="material-symbols-outlined no-data-icon">timeline</span>
+              <p>No chain of custody entries found for this evidence item.</p>
+            </div>
+          }
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  }
+</div>

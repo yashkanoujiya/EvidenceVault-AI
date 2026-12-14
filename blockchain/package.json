@@ -1,0 +1,27 @@
+{
+  "name": "evidencevault-blockchain",
+  "version": "1.0.0",
+  "description": "EvidenceVault AI - Blockchain smart contracts and integrity verification",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "deploy:local": "hardhat run scripts/deploy.js --network localhost",
+    "node": "hardhat node"
+  },
+  "keywords": [
+    "blockchain",
+    "evidence",
+    "integrity",
+    "hardhat",
+    "solidity"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "hardhat": "^2.19.0",
+    "@nomicfoundation/hardhat-toolbox": "^4.0.0"
+  },
+  "dependencies": {
+    "ethers": "^6.9.0",
+    "chai": "^4.3.10"
+  }
+}

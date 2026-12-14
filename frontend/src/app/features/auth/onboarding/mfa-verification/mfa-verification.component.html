@@ -1,0 +1,167 @@
+<div class="step-container">
+  <div class="step-header step-header-centered">
+    <span class="step-meta">STEP 04 OF 05 — SECURITY VERIFICATION</span>
+    <h1 class="step-page-title">MFA Pulse Challenge</h1>
+    <p class="step-page-subtitle">
+      Enroll your authenticator device. Scan the QR code, store your recovery codes, then enter the current 6-digit code to activate MFA.
+    </p>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="step-error-banner">
+      <span class="material-symbols-outlined">error</span>
+      <span>{{ errorMessage() }}</span>
+    </div>
+  }
+
+  <!-- Phase: loading enrollment -->
+  @if (phase() === 'loading-enroll') {
+    <div class="mfa-loading glass-panel">
+      <span class="material-symbols-outlined spin">progress_activity</span>
+      <span>Generating secret and recovery codes...</span>
+    </div>
+  }
+
+  <!-- Phase: enrollment failed -->
+  @if (phase() === 'enroll-failed') {
+    <div class="mfa-loading glass-panel">
+      <span class="material-symbols-outlined">error</span>
+      <button class="step-btn-primary" type="button" (click)="startEnrollment()">
+        <span>Retry enrollment</span>
+        <span class="material-symbols-outlined">refresh</span>
+      </button>
+    </div>
+  }
+
+  <!-- Phase: show QR + secret -->
+  @if (phase() === 'show-secret') {
+    <div class="mfa-grid">
+      <div class="mfa-scan-panel glass-panel">
+        <h3 class="scan-label">SCAN WITH AUTHENTICATOR</h3>
+        <p class="scan-status">Use Google Authenticator, 1Password, Authy, or any RFC 6238 client.</p>
+        <div class="qr-canvas-wrap">
+          @if (qrImageUrl()) {
+            <img [src]="qrImageUrl()" alt="MFA QR Code" class="qr-image" width="220" height="220">
+          } @else {
+            <div class="qr-placeholder">Generating QR...</div>
+          }
+        </div>
+        <div class="scan-info-rows">
+          <div class="scan-info-row">
+            <span class="scan-info-label">Issuer</span>
+            <span class="scan-info-value">EvidenceVault</span>
+          </div>
+          <div class="scan-info-row">
+            <span class="scan-info-label">Algorithm</span>
+            <span class="scan-info-value">SHA1</span>
+          </div>
+          <div class="scan-info-row">
+            <span class="scan-info-label">Digits</span>
+            <span class="scan-info-value">6</span>
+          </div>
+          <div class="scan-info-row">
+            <span class="scan-info-label">Period</span>
+            <span class="scan-info-value">30s</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mfa-otp-panel glass-panel">
+        <div class="otp-icon-ring">
+          <span class="material-symbols-outlined">qr_code_2</span>
+        </div>
+        <h2 class="otp-title">Cannot scan?</h2>
+        <p class="otp-subtitle">Enter the secret manually in your authenticator app.</p>
+        <pre class="secret-block">{{ secretBase32() }}</pre>
+
+        <button class="step-btn-primary" type="button" (click)="proceedToRecoveryCodes()">
+          <span>Continue to recovery codes</span>
+          <span class="material-symbols-outlined">arrow_forward</span>
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- Phase: show recovery codes -->
+  @if (phase() === 'show-codes') {
+    <div class="recovery-codes-panel glass-panel">
+      <div class="otp-icon-ring">
+        <span class="material-symbols-outlined">vpn_key</span>
+      </div>
+      <h2 class="otp-title">Save these recovery codes</h2>
+      <p class="otp-subtitle">
+        These ten one-time codes can authenticate you if you lose access to your device. They will not be shown again.
+      </p>
+
+      <ol class="recovery-codes-grid">
+        @for (code of recoveryCodes(); track $index) {
+          <li class="recovery-code-cell">{{ code }}</li>
+        }
+      </ol>
+
+      <label class="recovery-ack">
+        <input type="checkbox"
+               [checked]="recoveryCodesAcknowledged()"
+               (change)="toggleAcknowledgement()">
+        <span>I have stored these securely</span>
+      </label>
+
+      <button class="step-btn-primary"
+              type="button"
+              (click)="acknowledgeRecoveryCodes()"
+              [disabled]="!recoveryCodesAcknowledged()">
+        <span>Continue to activation</span>
+        <span class="material-symbols-outlined">arrow_forward</span>
+      </button>
+    </div>
+  }
+
+  <!-- Phase: enter OTP for activation -->
+  @if (phase() === 'awaiting-code' || phase() === 'verifying') {
+    <div class="mfa-otp-panel glass-panel mfa-otp-panel-centered">
+      <div class="otp-icon-ring">
+        <span class="material-symbols-outlined">security</span>
+      </div>
+      <h2 class="otp-title">Enter activation code</h2>
+      <p class="otp-subtitle">Enter the current 6-digit code from your authenticator to finish enrollment.</p>
+
+      <div class="otp-inputs">
+        @for (digit of digits(); track $index; let i = $index) {
+          <input #otpInput
+                 type="text"
+                 maxlength="1"
+                 inputmode="numeric"
+                 autocomplete="one-time-code"
+                 class="otp-digit"
+                 [value]="digit"
+                 (input)="onDigitInput(i, $event)"
+                 (keydown)="onKeyDown(i, $event)"
+                 [disabled]="isVerifying()">
+        }
+      </div>
+
+      <button class="step-btn-primary"
+              type="button"
+              (click)="activate()"
+              [disabled]="isVerifying() || digits().some(d => !d)">
+        <span>{{ isVerifying() ? 'Verifying...' : 'Verify & Activate MFA' }}</span>
+        <span class="material-symbols-outlined">verified</span>
+      </button>
+    </div>
+  }
+
+  <!-- Phase: activation successful -->
+  @if (phase() === 'activated') {
+    <div class="mfa-loading glass-panel">
+      <span class="material-symbols-outlined">task_alt</span>
+      <span>MFA activated. Continuing...</span>
+    </div>
+  }
+
+  <div class="step-actions">
+    <a routerLink="/auth/onboarding/workspace" class="step-btn-secondary">
+      <span class="material-symbols-outlined">arrow_back</span>
+      Back
+    </a>
+  </div>
+</div>

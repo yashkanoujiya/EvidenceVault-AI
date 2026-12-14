@@ -1,0 +1,22 @@
+<button
+  #searchButton
+  type="button"
+  role="button"
+  class="header-search-bar"
+  [class.mobile]="isMobile()"
+  [disabled]="disabled"
+  [attr.aria-disabled]="disabled || null"
+  aria-label="Search metadata"
+  (click)="onActivate()"
+  (keydown.enter)="onActivate()"
+  (keydown.space)="onActivate(); $event.preventDefault()"
+>
+  <span class="material-symbols-outlined search-icon">search</span>
+
+  @if (!isMobile()) {
+    <span class="search-text">SEARCH METADATA…</span>
+    @if (modifierLabel) {
+      <span class="modifier-badge" aria-hidden="true">{{ modifierLabel }}</span>
+    }
+  }
+</button>

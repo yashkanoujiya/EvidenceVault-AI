@@ -1,0 +1,103 @@
+<div class="analysis-hub-container">
+
+  <!-- Hub Header -->
+  <div class="hub-header">
+    <div class="hub-title-section">
+      <div class="hub-title-row">
+        <span class="material-symbols-outlined hub-icon">neurology</span>
+        <h1 class="hub-title">AI Analysis Hub</h1>
+      </div>
+      <p class="hub-subtitle">Neural analysis pipeline status and results</p>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  @if (isLoading) {
+    <div class="hub-loading">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p class="hub-loading-text">Scanning analysis pipeline...</p>
+    </div>
+  }
+
+  <!-- Evidence Table -->
+  @if (!isLoading && evidenceItems.length > 0) {
+    <div class="hub-table-panel">
+      <div class="hub-table-header">
+        <div class="table-header-left">
+          <span class="table-dot"></span>
+          <span class="table-header-label">Analysis Pipeline Registry</span>
+        </div>
+        <span class="table-record-count">{{ evidenceItems.length }} records</span>
+      </div>
+
+      <div class="hub-table-container">
+        <table mat-table [dataSource]="evidenceItems" aria-label="Evidence analysis items table" class="hub-table">
+
+          <!-- Filename Column -->
+          <ng-container matColumnDef="originalFilename">
+            <th mat-header-cell *matHeaderCellDef>FILE NAME</th>
+            <td mat-cell *matCellDef="let element">
+              <div class="filename-cell">
+                <span class="material-symbols-outlined file-icon">description</span>
+                <span class="filename-text">{{ element.originalFilename }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Category Column -->
+          <ng-container matColumnDef="category">
+            <th mat-header-cell *matHeaderCellDef>CATEGORY</th>
+            <td mat-cell *matCellDef="let element">
+              <span class="category-badge">{{ formatStatus(element.category) }}</span>
+            </td>
+          </ng-container>
+
+          <!-- Status Column -->
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>STATUS</th>
+            <td mat-cell *matCellDef="let element">
+              <span class="status-badge" [ngClass]="getStatusColor(element.status)">
+                <span class="status-dot"></span>
+                {{ formatStatus(element.status) }}
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- Analysis Status Column -->
+          <ng-container matColumnDef="analysisStatus">
+            <th mat-header-cell *matHeaderCellDef>ANALYSIS STATUS</th>
+            <td mat-cell *matCellDef="let element">
+              <span class="analysis-badge" [ngClass]="getAnalysisStatusClass(element.status)">
+                <span class="analysis-dot"></span>
+                {{ getAnalysisStatusLabel(element.status) }}
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- Actions Column -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>ACTIONS</th>
+            <td mat-cell *matCellDef="let element">
+              <button class="action-btn view-analysis-btn" (click)="viewAnalysis(element); $event.stopPropagation()" matTooltip="View Analysis" aria-label="View analysis results">
+                <span class="material-symbols-outlined">analytics</span>
+                <span class="action-label">View Analysis</span>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="analysis-row" (click)="viewAnalysis(row)"></tr>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- Empty State -->
+  @if (!isLoading && evidenceItems.length === 0) {
+    <div class="hub-empty-state">
+      <span class="material-symbols-outlined empty-icon">science</span>
+      <p class="empty-title">No evidence items found</p>
+      <p class="empty-subtitle">Upload evidence to begin analysis.</p>
+    </div>
+  }
+</div>

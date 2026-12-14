@@ -1,0 +1,89 @@
+<div class="challenge-page">
+  <div class="challenge-grid-overlay"></div>
+  <div class="challenge-scanline"></div>
+
+  <div class="challenge-card">
+    <div class="challenge-icon-ring">
+      <span class="material-symbols-outlined">verified_user</span>
+    </div>
+
+    <span class="challenge-meta">SECONDARY AUTHORIZATION REQUIRED</span>
+    <h1 class="challenge-title">MFA Pulse Challenge</h1>
+    <p class="challenge-subtitle">
+      @if (mode() === 'totp') {
+        Enter the 6-digit verification code from your authenticator device to complete sign-in.
+      } @else {
+        Enter one of your 10-character recovery codes. Each code may be used only once.
+      }
+    </p>
+
+    @if (errorMessage()) {
+      <div class="challenge-error" role="alert">
+        <span class="material-symbols-outlined">error</span>
+        <span>{{ errorMessage() }}</span>
+      </div>
+    }
+
+    @if (mode() === 'totp') {
+      <div class="otp-inputs">
+        @for (digit of digits(); track $index; let i = $index) {
+          <input #otpInput
+                 type="text"
+                 maxlength="1"
+                 inputmode="numeric"
+                 autocomplete="one-time-code"
+                 class="otp-digit"
+                 [value]="digit"
+                 (input)="onDigitInput(i, $event)"
+                 (keydown)="onKeyDown(i, $event)"
+                 [disabled]="isVerifying()">
+        }
+      </div>
+    } @else {
+      <div class="recovery-input-wrap">
+        <span class="material-symbols-outlined">vpn_key</span>
+        <input type="text"
+               class="recovery-input"
+               maxlength="10"
+               autocomplete="off"
+               spellcheck="false"
+               placeholder="ABCDE12345"
+               [value]="recoveryCode()"
+               (input)="onRecoveryCodeInput($event)"
+               [disabled]="isVerifying()">
+      </div>
+    }
+
+    <button class="challenge-submit-btn"
+            type="button"
+            (click)="submit()"
+            [disabled]="!canSubmit()">
+      @if (isVerifying()) {
+        <span class="material-symbols-outlined spin">progress_activity</span>
+        <span>Verifying...</span>
+      } @else {
+        <span>Verify &amp; Continue</span>
+        <span class="material-symbols-outlined">login</span>
+      }
+    </button>
+
+    @if (mode() === 'totp') {
+      <button class="challenge-toggle-link" type="button" (click)="switchToRecovery()">
+        <span class="material-symbols-outlined">key_off</span>
+        <span>I lost my authenticator</span>
+      </button>
+    } @else {
+      <button class="challenge-toggle-link" type="button" (click)="switchToTotp()">
+        <span class="material-symbols-outlined">arrow_back</span>
+        <span>Back to authenticator code</span>
+      </button>
+    }
+
+    <div class="challenge-footer">
+      <a routerLink="/auth/login" class="challenge-footer-link">
+        <span class="material-symbols-outlined">logout</span>
+        Cancel and return to sign-in
+      </a>
+    </div>
+  </div>
+</div>

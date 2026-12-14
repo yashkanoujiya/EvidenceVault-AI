@@ -1,0 +1,267 @@
+// =============================================================================
+// Session Terminated — Forensic Intelligence OS
+// =============================================================================
+
+.terminated-page {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  width: 100%;
+  background: #0b1120;
+  overflow: hidden;
+  padding: 16px;
+}
+
+.terminated-grid-overlay {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 180, 171, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+  pointer-events: none;
+}
+
+.terminated-scanline {
+  position: absolute;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(to right, transparent, #ffb4ab, transparent);
+  opacity: 0.4;
+  animation: scanMove 6s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes scanMove {
+  0% { top: 0%; }
+  100% { top: 100%; }
+}
+
+.terminated-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(255, 180, 171, 0.06), transparent 70%);
+  pointer-events: none;
+}
+
+// Card
+.terminated-card {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 520px;
+  padding: 40px;
+  background: rgba(17, 24, 39, 0.7);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 180, 171, 0.3);
+  border-radius: 12px;
+  box-shadow: 0 0 24px rgba(255, 180, 171, 0.15);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+
+  @supports not (backdrop-filter: blur(20px)) { background: rgba(17, 24, 39, 0.97); }
+  @media (max-width: 480px) { padding: 24px 20px; }
+}
+
+// Warning Orbit
+.warning-orbit {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.warning-pulse-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 180, 171, 0.5);
+  animation: warnPulse 2.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
+
+.warning-ring-2 { animation-delay: 1.2s; }
+
+@keyframes warnPulse {
+  0% { transform: scale(0.7); opacity: 0.9; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+.warning-center {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: rgba(255, 180, 171, 0.15);
+  border: 2px solid var(--ev-status-error, #ffb4ab);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 24px rgba(255, 180, 171, 0.4);
+  z-index: 2;
+
+  .material-symbols-outlined { font-size: 40px; color: var(--ev-status-error, #ffb4ab); }
+}
+
+// Title
+.terminated-meta {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--ev-status-error, #ffb4ab);
+  padding: 4px 12px;
+  border: 1px solid rgba(255, 180, 171, 0.3);
+  border-radius: 12px;
+  background: rgba(255, 180, 171, 0.05);
+  margin-bottom: 12px;
+}
+
+.terminated-title {
+  font-family: 'Inter', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ev-text-primary, #e0e3e1);
+  margin: 0 0 12px;
+}
+
+.terminated-subtitle {
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ev-text-secondary, #bdc9c6);
+  margin: 0 0 24px;
+  max-width: 420px;
+}
+
+// Session Details
+.session-details {
+  width: 100%;
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  background: rgba(11, 15, 14, 0.5);
+  border: 1px solid rgba(62, 73, 71, 0.3);
+  border-radius: 8px;
+}
+
+.session-detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(62, 73, 71, 0.2);
+  &:last-child { border-bottom: none; }
+}
+
+.session-label {
+  font-family: 'Inter', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ev-text-muted, #889391);
+}
+
+.session-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--ev-text-primary, #e0e3e1);
+}
+
+.session-value-warning {
+  color: var(--ev-status-error, #ffb4ab);
+  font-weight: 700;
+}
+
+// Redirect Notice
+.redirect-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  background: rgba(255, 181, 152, 0.06);
+  border: 1px solid rgba(255, 181, 152, 0.3);
+  border-radius: 8px;
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  color: var(--ev-text-secondary, #bdc9c6);
+  justify-content: center;
+}
+
+.redirect-icon {
+  font-size: 18px;
+  color: var(--ev-accent-tertiary, #ffb598);
+  animation: tickIcon 1s ease-in-out infinite;
+}
+
+@keyframes tickIcon {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-10deg); }
+}
+
+.redirect-countdown {
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--ev-accent-tertiary, #ffb598);
+  font-weight: 700;
+}
+
+// Primary Button
+.terminated-primary-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  background: var(--ev-accent-primary, #80d5cb);
+  color: var(--ev-text-inverse, #003733);
+  border: none;
+  border-radius: 8px;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 0 24px rgba(128, 213, 203, 0.4);
+
+  &:hover {
+    box-shadow: 0 0 32px rgba(128, 213, 203, 0.6);
+    transform: translateY(-1px);
+  }
+
+  .material-symbols-outlined { font-size: 20px; }
+}
+
+// Footer
+.terminated-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(62, 73, 71, 0.3);
+  width: 100%;
+  justify-content: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--ev-text-muted, #889391);
+  letter-spacing: 0.04em;
+
+  .material-symbols-outlined { font-size: 14px; color: rgba(128, 213, 203, 0.6); }
+}

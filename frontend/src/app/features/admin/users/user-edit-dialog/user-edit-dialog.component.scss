@@ -1,0 +1,308 @@
+// =============================================================================
+// User Edit Dialog — Forensic Intelligence OS
+// =============================================================================
+// Reuses the global forensic-teal palette tokens and glassmorphism mixins
+// shared with `add-member-dialog.component.scss`. No new design tokens are
+// introduced (Requirements 4.13, 5.5).
+
+:host ::ng-deep .mat-mdc-dialog-surface {
+  background: rgba(28, 32, 32, 0.98) !important;
+  border: 1px solid rgba(128, 213, 203, 0.2) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 0 32px rgba(15, 118, 110, 0.25) !important;
+}
+
+.dialog-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Inter', sans-serif !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.02em !important;
+  color: var(--ev-text-primary, #e0e3e1) !important;
+  padding: 18px 22px 8px !important;
+  margin: 0 !important;
+  border-bottom: 1px solid var(--ev-border-subtle, rgba(62, 73, 71, 0.3));
+}
+
+.dialog-title-icon {
+  font-size: 18px;
+  color: var(--ev-accent-primary, #80d5cb);
+}
+
+.dialog-context {
+  margin: 0;
+  padding: 8px 22px 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--ev-text-muted, #889391);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.dialog-context-target {
+  color: var(--ev-accent-primary, #80d5cb);
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12px;
+}
+
+// -----------------------------------------------------------------------------
+// Content
+// -----------------------------------------------------------------------------
+
+.dialog-content {
+  min-width: 460px;
+  max-width: 600px;
+  padding: 16px 22px !important;
+  background: transparent !important;
+  color: var(--ev-text-primary, #e0e3e1) !important;
+
+  @media (max-width: 600px) {
+    min-width: 280px;
+  }
+}
+
+.dialog-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field-label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ev-text-muted, #889391);
+  margin: 4px 0 -2px;
+}
+
+.field-label-hint {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--ev-text-muted, #889391);
+  opacity: 0.7;
+}
+
+.dialog-field {
+  width: 100%;
+}
+
+.field-row {
+  display: flex;
+  gap: 12px;
+
+  @media (max-width: 600px) {
+    flex-direction: column;
+    gap: 0;
+  }
+}
+
+.field-cell {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+// -----------------------------------------------------------------------------
+// Material form-field overrides — match add-member-dialog tone
+// -----------------------------------------------------------------------------
+
+:host ::ng-deep .dialog-field {
+  .mat-mdc-text-field-wrapper {
+    background: rgba(11, 15, 14, 0.6) !important;
+    border-radius: 6px !important;
+  }
+
+  .mdc-notched-outline__leading,
+  .mdc-notched-outline__notch,
+  .mdc-notched-outline__trailing {
+    border-color: var(--ev-border-default, rgba(62, 73, 71, 0.5)) !important;
+  }
+
+  &.mat-focused .mdc-notched-outline__leading,
+  &.mat-focused .mdc-notched-outline__notch,
+  &.mat-focused .mdc-notched-outline__trailing {
+    border-color: var(--ev-accent-primary, #80d5cb) !important;
+  }
+
+  .mat-mdc-input-element,
+  .mat-mdc-select-value-text {
+    font-family: 'JetBrains Mono', monospace !important;
+    font-size: 12px !important;
+    color: var(--ev-text-primary, #e0e3e1) !important;
+  }
+
+  .mat-mdc-form-field-error {
+    font-family: 'Inter', sans-serif !important;
+    font-size: 11px !important;
+    color: var(--ev-status-error, #ffb4ab) !important;
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Credential reveal panel
+// -----------------------------------------------------------------------------
+
+.credential-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid rgba(128, 213, 203, 0.3);
+  border-radius: 8px;
+  background: linear-gradient(
+    135deg,
+    rgba(128, 213, 203, 0.08),
+    rgba(15, 118, 110, 0.05)
+  );
+  box-shadow: 0 0 16px rgba(15, 118, 110, 0.18);
+}
+
+.credential-panel-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.credential-panel-icon {
+  font-size: 24px;
+  color: var(--ev-accent-primary, #80d5cb);
+  flex: 0 0 auto;
+}
+
+.credential-panel-title {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ev-text-primary, #e0e3e1);
+}
+
+.credential-panel-subtitle {
+  margin: 4px 0 0;
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  color: var(--ev-text-secondary, #bdc9c6);
+  line-height: 1.5;
+}
+
+.credential-panel-body {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: rgba(11, 15, 14, 0.7);
+  border: 1px solid rgba(128, 213, 203, 0.2);
+  border-radius: 6px;
+}
+
+.credential-value {
+  flex: 1;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  color: var(--ev-accent-primary, #80d5cb);
+  word-break: break-all;
+  user-select: all;
+}
+
+.credential-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  background: transparent;
+  border: 1px solid rgba(128, 213, 203, 0.4);
+  border-radius: 6px;
+  color: var(--ev-accent-primary, #80d5cb);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+
+  .material-symbols-outlined { font-size: 18px; }
+
+  &:hover {
+    background: rgba(128, 213, 203, 0.08);
+    border-color: var(--ev-accent-primary, #80d5cb);
+    transform: translateY(-1px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ev-accent-primary, #80d5cb);
+    outline-offset: 2px;
+  }
+
+  &.copied {
+    background: rgba(128, 213, 203, 0.12);
+    border-color: var(--ev-accent-primary, #80d5cb);
+  }
+}
+
+.credential-ack {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  color: var(--ev-text-secondary, #bdc9c6);
+  cursor: pointer;
+
+  input[type="checkbox"] {
+    accent-color: var(--ev-accent-primary, #80d5cb);
+    width: 14px;
+    height: 14px;
+    cursor: pointer;
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Error banner
+// -----------------------------------------------------------------------------
+
+.dialog-error {
+  margin-top: 4px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: rgba(255, 180, 171, 0.08);
+  border: 1px solid rgba(255, 180, 171, 0.3);
+  color: var(--ev-status-error, #ffb4ab);
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+}
+
+// -----------------------------------------------------------------------------
+// Actions
+// -----------------------------------------------------------------------------
+
+.dialog-actions {
+  padding: 12px 22px !important;
+  border-top: 1px solid var(--ev-border-subtle, rgba(62, 73, 71, 0.3));
+  background: rgba(11, 15, 14, 0.4);
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Inter', sans-serif !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.06em !important;
+    text-transform: uppercase !important;
+  }
+
+  button[mat-raised-button][color="primary"] {
+    box-shadow: 0 0 12px rgba(128, 213, 203, 0.3);
+  }
+}

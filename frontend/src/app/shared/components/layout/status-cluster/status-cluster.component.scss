@@ -1,0 +1,104 @@
+:host {
+  display: flex;
+  align-items: center;
+}
+
+.status-cluster {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+  &.compact {
+    // Mobile: hide visible text labels, preserve buttons and aria-labels
+    .status-cluster-label {
+      display: none;
+    }
+  }
+}
+
+.status-cluster-item {
+  position: relative;
+  display: inline-flex;
+}
+
+.status-cluster-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--status-text-color, rgba(255, 255, 255, 0.85));
+  font-family: inherit;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+  white-space: nowrap;
+
+  &:hover {
+    background: var(--status-hover-bg, rgba(255, 255, 255, 0.06));
+    border-color: var(--status-hover-border, rgba(255, 255, 255, 0.1));
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus-outline-color, #6495ed);
+    outline-offset: 2px;
+  }
+
+  &.is-active {
+    background: var(--status-active-bg, rgba(255, 255, 255, 0.1));
+    border-color: var(--status-active-border, rgba(255, 255, 255, 0.2));
+  }
+}
+
+.status-cluster-icon {
+  font-size: 18px;
+  opacity: 0.9;
+}
+
+.status-cluster-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+}
+
+// --- Popover styles ---
+
+.status-popover-content {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  min-width: 180px;
+  max-width: 320px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--popover-bg, #1a2332);
+  border: 1px solid var(--popover-border, rgba(255, 255, 255, 0.12));
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  color: var(--popover-text, rgba(255, 255, 255, 0.9));
+  font-size: 0.8rem;
+  line-height: 1.5;
+
+  // Small arrow/tail pointing up
+  &::before {
+    content: '';
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    transform: translateX(-50%) rotate(45deg);
+    width: 10px;
+    height: 10px;
+    background: var(--popover-bg, #1a2332);
+    border-left: 1px solid var(--popover-border, rgba(255, 255, 255, 0.12));
+    border-top: 1px solid var(--popover-border, rgba(255, 255, 255, 0.12));
+  }
+}
+
+.status-popover-body-text {
+  word-break: break-word;
+}

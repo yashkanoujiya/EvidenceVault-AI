@@ -1,0 +1,228 @@
+<!-- Loading state -->
+<div class="profile-loading" *ngIf="isLoading()">
+  <div class="loading-pulse-ring"></div>
+  <p class="loading-text">Loading operative profile...</p>
+</div>
+
+<!-- Error banner (non-validation, non-blocking) -->
+<div class="profile-error-banner" *ngIf="!isLoading() && errorBanner()">
+  <span class="material-symbols-outlined">error</span>
+  <span class="profile-error-text">{{ errorBanner() }}</span>
+  <button class="profile-error-retry" (click)="loadProfile()">
+    <span class="material-symbols-outlined">refresh</span>
+    <span>RETRY</span>
+  </button>
+</div>
+
+<!-- Profile body -->
+<div class="profile-container" *ngIf="!isLoading() && profile()">
+  <!-- Page header -->
+  <header class="profile-header">
+    <div class="profile-header-left">
+      <div class="profile-header-icon">
+        <span class="material-symbols-outlined">manage_accounts</span>
+      </div>
+      <div class="profile-header-text">
+        <h2 class="profile-header-title">Operative Profile</h2>
+        <span class="profile-header-meta">SELF-SERVICE IDENTITY &amp; CONTACT MANAGEMENT</span>
+      </div>
+    </div>
+    <div class="profile-header-pill">
+      <span class="profile-pulse-dot"></span>
+      <span class="profile-header-pill-text">PROFILE_SYNC: ACTIVE</span>
+    </div>
+  </header>
+
+  <div class="profile-grid">
+    <!-- LEFT — Identity card -->
+    <aside class="identity-card glass-panel">
+      <div class="avatar-wrap">
+        <div class="avatar-ring">
+          <div class="avatar-circle" *ngIf="!getAvatarSrc()">
+            <span class="avatar-initials">{{ initials() }}</span>
+          </div>
+          <img class="avatar-image" *ngIf="getAvatarSrc()" [src]="getAvatarSrc()" alt="Operative avatar"/>
+        </div>
+
+        <label class="avatar-upload-fab" for="avatar-input">
+          <span class="material-symbols-outlined">upload</span>
+          <input
+            id="avatar-input"
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/gif"
+            (change)="onAvatarSelected($event)"
+            hidden/>
+        </label>
+      </div>
+
+      <label for="avatar-input" class="avatar-upload-label">UPLOAD PHOTO</label>
+      <button
+        type="button"
+        class="avatar-remove-btn"
+        *ngIf="profile()?.avatarDataUrl || avatarPreview()"
+        (click)="onRemoveAvatar()">
+        REMOVE PHOTO
+      </button>
+
+      <div class="avatar-preview-pill" *ngIf="avatarPreviewBytes() !== null">
+        {{ formatPreviewBytes() }}
+      </div>
+
+      <div class="identity-divider"></div>
+
+      <ul class="identity-meta">
+        <li>
+          <span class="meta-key">_OPERATIVE_ID</span>
+          <span class="meta-val">{{ operativeId() }}</span>
+        </li>
+        <li>
+          <span class="meta-key">_CLEARANCE_LEVEL</span>
+          <span class="meta-pill meta-pill-teal">{{ getRoleLabel() | uppercase }}</span>
+        </li>
+        <li>
+          <span class="meta-key">_MFA_STATUS</span>
+          <span
+            class="meta-pill"
+            [class.meta-pill-success]="profile()?.mfaEnabled"
+            [class.meta-pill-warning]="!profile()?.mfaEnabled">
+            <span class="meta-pill-dot"></span>
+            <span>{{ profile()?.mfaEnabled ? 'ENABLED' : 'DISABLED' }}</span>
+          </span>
+        </li>
+        <li>
+          <span class="meta-key">_LAST_LOGIN</span>
+          <span class="meta-val">{{ getLastLoginRelative() }}</span>
+        </li>
+        <li>
+          <span class="meta-key">_ACCOUNT_CREATED</span>
+          <span class="meta-val">{{ getAccountCreated() }}</span>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- RIGHT — Editable form -->
+    <form class="profile-form" [formGroup]="form" (ngSubmit)="onSave()">
+      <!-- Section A: Identity -->
+      <section class="form-section glass-panel">
+        <h3 class="form-section-title">_IDENTITY_DATA</h3>
+        <div class="form-row form-row-2">
+          <div class="form-field">
+            <label class="form-label" for="firstName">First Name</label>
+            <input
+              id="firstName"
+              class="forensic-input"
+              type="text"
+              formControlName="firstName"
+              maxlength="80"/>
+            <span
+              class="form-field-error"
+              *ngIf="form.get('firstName')?.touched && form.get('firstName')?.invalid">
+              FIRST_NAME_REQUIRED
+            </span>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="lastName">Last Name</label>
+            <input
+              id="lastName"
+              class="forensic-input"
+              type="text"
+              formControlName="lastName"
+              maxlength="80"/>
+            <span
+              class="form-field-error"
+              *ngIf="form.get('lastName')?.touched && form.get('lastName')?.invalid">
+              LAST_NAME_REQUIRED
+            </span>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label form-label-with-info" for="email">
+              Email Address
+              <span
+                class="material-symbols-outlined form-label-info"
+                title="Contact your administrator to change your primary email">
+                info
+              </span>
+            </label>
+            <input
+              id="email"
+              class="forensic-input forensic-input-readonly"
+              type="email"
+              [value]="profile()?.email"
+              readonly/>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section B: Contact -->
+      <section class="form-section glass-panel">
+        <h3 class="form-section-title">_CONTACT_DATA</h3>
+        <div class="form-row form-row-2">
+          <div class="form-field">
+            <label class="form-label" for="phone">Phone Number</label>
+            <input
+              id="phone"
+              class="forensic-input"
+              type="tel"
+              formControlName="phone"
+              placeholder="+91 98765 43210"
+              maxlength="40"/>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="dateOfBirth">Date of Birth</label>
+            <input
+              id="dateOfBirth"
+              class="forensic-input forensic-input-date"
+              type="date"
+              formControlName="dateOfBirth"/>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section C: Bio -->
+      <section class="form-section glass-panel">
+        <h3 class="form-section-title">_BIO_DATA</h3>
+        <div class="form-field">
+          <label class="form-label" for="bio">Operative Bio</label>
+          <textarea
+            id="bio"
+            class="forensic-input forensic-textarea"
+            formControlName="bio"
+            rows="4"
+            maxlength="500"
+            placeholder="Senior digital forensics investigator..."></textarea>
+          <div class="form-field-counter">{{ bioLength() }} / 500</div>
+        </div>
+      </section>
+
+      <!-- Footer actions -->
+      <footer class="profile-actions">
+        <div class="profile-actions-status" *ngIf="lastSavedAt()">
+          <span class="material-symbols-outlined">verified</span>
+          <span>PROFILE_UPDATED · {{ formatSavedAt() }}</span>
+        </div>
+        <span class="profile-actions-status profile-actions-status-error" *ngIf="errorBanner() && !lastSavedAt()">
+          <span class="material-symbols-outlined">error</span>
+          <span>{{ errorBanner() }}</span>
+        </span>
+        <span class="profile-actions-spacer"></span>
+        <button
+          type="button"
+          class="profile-discard-btn"
+          (click)="onDiscard()"
+          [disabled]="!hasChanges() || isSaving()">
+          DISCARD CHANGES
+        </button>
+        <button
+          type="submit"
+          class="profile-save-btn"
+          [disabled]="!hasChanges() || isSaving() || form.invalid">
+          <span class="material-symbols-outlined" *ngIf="!isSaving()">save</span>
+          <span class="profile-save-spinner" *ngIf="isSaving()"></span>
+          <span>{{ isSaving() ? 'SAVING...' : 'SAVE PROFILE' }}</span>
+        </button>
+      </footer>
+    </form>
+  </div>
+</div>

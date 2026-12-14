@@ -1,0 +1,224 @@
+<h2 mat-dialog-title class="dialog-title">
+  <span class="material-symbols-outlined dialog-title-icon">{{ dialogIcon }}</span>
+  {{ dialogTitle }}
+</h2>
+
+<p class="dialog-context">
+  @if (isCreate()) {
+    Provision a new operator account
+  } @else {
+    Editing <span class="dialog-context-target">{{ data.user?.email }}</span>
+  }
+</p>
+
+<mat-dialog-content class="dialog-content">
+
+  @if (showPasswordPanel()) {
+    <!-- Credential reveal panel — shown exactly once after creation. -->
+    <div class="credential-panel" role="region" aria-label="Temporary credentials">
+      <div class="credential-panel-header">
+        <span class="material-symbols-outlined credential-panel-icon">key</span>
+        <div>
+          <p class="credential-panel-title">Temporary password issued</p>
+          <p class="credential-panel-subtitle">
+            Visible exactly once. Copy and share through a secure channel —
+            the operator must change it on first login.
+          </p>
+        </div>
+      </div>
+
+      <div class="credential-panel-body">
+        <code class="credential-value" aria-label="Temporary password">
+          {{ generatedPassword() }}
+        </code>
+        <button type="button"
+                class="credential-copy-btn"
+                (click)="copyTemporaryPassword()"
+                [matTooltip]="copyState() === 'copied' ? 'Copied' : 'Copy to clipboard'"
+                [class.copied]="copyState() === 'copied'">
+          @if (copyState() === 'copied') {
+            <span class="material-symbols-outlined">check</span>
+          } @else {
+            <span class="material-symbols-outlined">content_copy</span>
+          }
+        </button>
+      </div>
+
+      <label class="credential-ack">
+        <input type="checkbox"
+               [checked]="storedAcknowledged()"
+               (change)="storedAcknowledged.set($any($event.target).checked)">
+        <span>I have stored this password securely.</span>
+      </label>
+    </div>
+  } @else {
+    <!-- Edit / create form — disabled while the credential panel is showing. -->
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" id="userEditForm" class="dialog-form" novalidate>
+
+      <label class="field-label" for="userEmailInput">Email</label>
+      <mat-form-field appearance="outline" class="dialog-field">
+        <input matInput
+               id="userEmailInput"
+               type="email"
+               formControlName="email"
+               autocomplete="off"
+               maxlength="254"
+               placeholder="user@example.com">
+        @if (isFieldInvalid('email')) {
+          <mat-error>
+            @if (hasFieldError('email', 'required')) {
+              Email is required.
+            } @else if (hasFieldError('email', 'maxlength')) {
+              Email must be 254 characters or fewer.
+            } @else if (hasFieldError('email', 'emailFormat')) {
+              Enter a valid email address.
+            } @else if (hasFieldError('email', 'emailExists')) {
+              A user with that email already exists.
+            } @else if (hasFieldError('email', 'server')) {
+              {{ fieldServerMessage('email') }}
+            } @else {
+              Invalid email.
+            }
+          </mat-error>
+        }
+      </mat-form-field>
+
+      <div class="field-row">
+        <div class="field-cell">
+          <label class="field-label" for="userFirstNameInput">First name</label>
+          <mat-form-field appearance="outline" class="dialog-field">
+            <input matInput
+                   id="userFirstNameInput"
+                   type="text"
+                   formControlName="firstName"
+                   autocomplete="off"
+                   maxlength="64">
+            @if (isFieldInvalid('firstName')) {
+              <mat-error>
+                @if (hasFieldError('firstName', 'required') || hasFieldError('firstName', 'blank')) {
+                  First name is required.
+                } @else if (hasFieldError('firstName', 'maxlength')) {
+                  First name must be 64 characters or fewer.
+                } @else if (hasFieldError('firstName', 'server')) {
+                  {{ fieldServerMessage('firstName') }}
+                } @else {
+                  Invalid first name.
+                }
+              </mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <div class="field-cell">
+          <label class="field-label" for="userLastNameInput">Last name</label>
+          <mat-form-field appearance="outline" class="dialog-field">
+            <input matInput
+                   id="userLastNameInput"
+                   type="text"
+                   formControlName="lastName"
+                   autocomplete="off"
+                   maxlength="64">
+            @if (isFieldInvalid('lastName')) {
+              <mat-error>
+                @if (hasFieldError('lastName', 'required') || hasFieldError('lastName', 'blank')) {
+                  Last name is required.
+                } @else if (hasFieldError('lastName', 'maxlength')) {
+                  Last name must be 64 characters or fewer.
+                } @else if (hasFieldError('lastName', 'server')) {
+                  {{ fieldServerMessage('lastName') }}
+                } @else {
+                  Invalid last name.
+                }
+              </mat-error>
+            }
+          </mat-form-field>
+        </div>
+      </div>
+
+      <label class="field-label" for="userRoleSelect">Role</label>
+      <mat-form-field appearance="outline" class="dialog-field">
+        <mat-select id="userRoleSelect" formControlName="role">
+          @for (role of roles; track role.value) {
+            <mat-option [value]="role.value">{{ role.label }}</mat-option>
+          }
+        </mat-select>
+        @if (isFieldInvalid('role')) {
+          <mat-error>
+            @if (hasFieldError('role', 'required')) {
+              Role is required.
+            } @else if (hasFieldError('role', 'role')) {
+              Role must be admin, investigator, or reviewer.
+            } @else if (hasFieldError('role', 'server')) {
+              {{ fieldServerMessage('role') }}
+            } @else {
+              Invalid role.
+            }
+          </mat-error>
+        }
+      </mat-form-field>
+
+      @if (isCreate()) {
+        <label class="field-label" for="userTempPasswordInput">
+          Temporary password
+          <span class="field-label-hint">Optional — leave blank to auto-generate</span>
+        </label>
+        <mat-form-field appearance="outline" class="dialog-field">
+          <input matInput
+                 id="userTempPasswordInput"
+                 type="text"
+                 formControlName="temporaryPassword"
+                 autocomplete="new-password"
+                 maxlength="128"
+                 placeholder="8–128 characters">
+          @if (isFieldInvalid('temporaryPassword')) {
+            <mat-error>
+              @if (hasFieldError('temporaryPassword', 'minlength')) {
+                Password must be at least 8 characters.
+              } @else if (hasFieldError('temporaryPassword', 'maxlength')) {
+                Password must be 128 characters or fewer.
+              } @else if (hasFieldError('temporaryPassword', 'server')) {
+                {{ fieldServerMessage('temporaryPassword') }}
+              } @else {
+                Invalid temporary password.
+              }
+            </mat-error>
+          }
+        </mat-form-field>
+      }
+
+      @if (errorMessage()) {
+        <div class="dialog-error" role="alert">{{ errorMessage() }}</div>
+      }
+    </form>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions class="dialog-actions" align="end">
+  @if (showPasswordPanel()) {
+    <button mat-raised-button
+            color="primary"
+            type="button"
+            (click)="acknowledgePasswordStored()"
+            [disabled]="!storedAcknowledged()">
+      <span>Done</span>
+    </button>
+  } @else {
+    <button mat-button
+            type="button"
+            (click)="onCancel()"
+            [disabled]="isSubmitting">
+      Cancel
+    </button>
+    <button mat-raised-button
+            color="primary"
+            type="submit"
+            form="userEditForm"
+            [disabled]="isSubmitting || form.invalid">
+      @if (isSubmitting) {
+        <mat-spinner diameter="18"></mat-spinner>
+      } @else {
+        <span>{{ submitLabel }}</span>
+      }
+    </button>
+  }
+</mat-dialog-actions>

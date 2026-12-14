@@ -1,0 +1,396 @@
+// =============================================================================
+// Login — Secure Access Portal (Forensic Intelligence OS)
+// =============================================================================
+
+.login-page {
+  display: flex;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  background: #0b1120;
+}
+
+// =============================================================================
+// Left Panel — Intelligence Feed
+// =============================================================================
+
+.intel-panel {
+  position: relative;
+  width: 50%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid rgba(62, 73, 71, 0.3);
+  overflow: hidden;
+  background: #0b1120;
+
+  @media (max-width: 900px) { display: none; }
+}
+
+.intel-grid-overlay {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(15, 118, 110, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+  z-index: 0;
+}
+
+.intel-scanline {
+  position: absolute;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(to right, transparent, #80d5cb, transparent);
+  opacity: 0.3;
+  z-index: 1;
+  animation: scanMove 8s linear infinite;
+}
+
+@keyframes scanMove {
+  0% { top: 0%; }
+  100% { top: 100%; }
+}
+
+.intel-header {
+  position: relative;
+  z-index: 2;
+  padding: 32px;
+}
+
+.intel-brand {
+  font-family: 'Inter', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ev-accent-primary, #80d5cb);
+  margin: 0;
+}
+
+.intel-version {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  color: rgba(128, 213, 203, 0.6);
+  display: block;
+  margin-top: 4px;
+}
+
+// Terminal Feed
+.intel-feed-container {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  padding: 0 32px 32px;
+  display: flex;
+  flex-direction: column;
+}
+
+.intel-feed-panel {
+  flex: 1;
+  background: rgba(17, 24, 39, 0.6);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(15, 118, 110, 0.3);
+  border-radius: 8px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.feed-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(62, 73, 71, 0.3);
+  margin-bottom: 12px;
+}
+
+.feed-icon { font-size: 16px; color: var(--ev-accent-primary, #80d5cb); }
+
+.feed-title {
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ev-text-secondary, #bdc9c6);
+  text-transform: uppercase;
+}
+
+.feed-status {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Inter', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ev-accent-primary, #80d5cb);
+}
+
+.feed-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ev-accent-primary, #80d5cb);
+  animation: pulseDot 2s ease-in-out infinite;
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.feed-content {
+  flex: 1;
+  overflow-y: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.feed-line { color: rgba(156, 242, 232, 0.7); margin: 0; }
+.feed-highlight {
+  color: #cdd7ff;
+  background: rgba(0, 83, 219, 0.2);
+  padding: 2px 6px;
+  border-radius: 3px;
+  display: inline-block;
+  margin: 4px 0;
+}
+
+// Footer
+.intel-footer {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  gap: 24px;
+  padding: 16px 32px;
+  border-top: 1px solid rgba(62, 73, 71, 0.3);
+}
+
+.intel-footer-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+  color: rgba(189, 201, 198, 0.6);
+
+  .material-symbols-outlined { font-size: 14px; color: rgba(128, 213, 203, 0.6); }
+}
+
+// =============================================================================
+// Right Panel — Access Portal
+// =============================================================================
+
+.access-panel {
+  position: relative;
+  width: 50%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ev-bg-secondary, #101414);
+  overflow: hidden;
+
+  @media (max-width: 900px) { width: 100%; }
+}
+
+.access-glow-top {
+  position: absolute;
+  top: -100px;
+  right: -100px;
+  width: 400px;
+  height: 400px;
+  background: rgba(128, 213, 203, 0.05);
+  border-radius: 50%;
+  filter: blur(100px);
+  pointer-events: none;
+}
+
+.access-glow-bottom {
+  position: absolute;
+  bottom: -100px;
+  left: -100px;
+  width: 400px;
+  height: 400px;
+  background: rgba(180, 197, 255, 0.04);
+  border-radius: 50%;
+  filter: blur(100px);
+  pointer-events: none;
+}
+
+// =============================================================================
+// Login Card
+// =============================================================================
+
+.login-card {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 420px;
+  padding: 40px;
+  background: rgba(17, 24, 39, 0.6);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(15, 118, 110, 0.3);
+  border-radius: 12px;
+  box-shadow: 0 0 12px rgba(15, 118, 110, 0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  @supports not (backdrop-filter: blur(20px)) { background: rgba(17, 24, 39, 0.95); }
+  @media (max-width: 480px) { padding: 24px 20px; margin: 16px; }
+}
+
+.login-icon-ring {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid rgba(128, 213, 203, 0.3);
+  background: rgba(15, 118, 110, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+  box-shadow: 0 0 15px rgba(15, 118, 110, 0.3);
+}
+
+.login-lock-icon { font-size: 24px; color: var(--ev-accent-primary, #80d5cb); }
+
+.login-title {
+  font-family: 'Inter', sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--ev-text-primary, #e0e3e1);
+  margin: 0 0 8px;
+  text-align: center;
+}
+
+.login-subtitle {
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  color: var(--ev-text-secondary, #bdc9c6);
+  margin: 0 0 24px;
+  text-align: center;
+}
+
+// Error Banner
+.error-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  background: rgba(255, 180, 171, 0.06);
+  border: 1px solid rgba(255, 180, 171, 0.3);
+  border-radius: 8px;
+  color: var(--ev-status-error, #ffb4ab);
+  font-size: 13px;
+
+  .material-symbols-outlined { font-size: 18px; flex-shrink: 0; }
+}
+
+// Form
+.login-form { width: 100%; }
+
+.field-group { margin-bottom: 16px; }
+
+.field-label {
+  display: block;
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ev-accent-primary, #80d5cb);
+  margin-bottom: 6px;
+  margin-left: 4px;
+}
+
+.full-width { width: 100%; }
+
+.forensic-field {
+  ::ng-deep {
+    .mat-mdc-text-field-wrapper { overflow: visible; }
+    .mat-mdc-form-field-icon-prefix,
+    .mat-mdc-form-field-icon-suffix { overflow: visible; }
+  }
+}
+
+// Submit Button
+.login-submit-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  margin-top: 8px;
+  background: var(--ev-accent-primary, #80d5cb);
+  color: var(--ev-text-inverse, #003733);
+  border: none;
+  border-radius: 8px;
+  font-family: 'Inter', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 0 20px rgba(15, 118, 110, 0.4);
+
+  &:hover:not(:disabled) {
+    box-shadow: 0 0 30px rgba(15, 118, 110, 0.6);
+    transform: scale(0.99);
+  }
+
+  &:active:not(:disabled) { transform: scale(0.98); }
+  &:disabled { opacity: 0.6; cursor: not-allowed; box-shadow: none; }
+
+  .material-symbols-outlined { font-size: 20px; }
+}
+
+.btn-spinner { display: inline-block; }
+
+// Footer
+.login-footer {
+  width: 100%;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(62, 73, 71, 0.3);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+}
+
+.login-recovery-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--ev-accent-tertiary, #ffb598);
+  text-decoration: none;
+  letter-spacing: 0.06em;
+  transition: color 0.2s ease;
+  &:hover { color: #ffdbce; text-decoration: underline; }
+  .material-symbols-outlined { font-size: 14px; }
+}
+
+.login-footer-text {
+  font-size: 13px;
+  color: var(--ev-text-secondary, #bdc9c6);
+}
+
+.login-footer-link {
+  color: var(--ev-accent-primary, #80d5cb);
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.2s ease;
+
+  &:hover { color: #a3faef; text-decoration: underline; }
+}

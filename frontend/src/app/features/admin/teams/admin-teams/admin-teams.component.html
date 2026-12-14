@@ -1,0 +1,141 @@
+<div class="admin-teams-container">
+
+  <!-- Header -->
+  <div class="admin-teams-header">
+    <div class="header-title-section">
+      <span class="material-symbols-outlined header-icon">groups</span>
+      <div>
+        <h1 class="header-title">Team Management</h1>
+        <p class="header-subtitle">Investigation team membership and access control</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-panel">
+    <div class="filter-search">
+      <span class="material-symbols-outlined filter-search-icon">search</span>
+      <input class="filter-search-input"
+             type="text"
+             placeholder="Search by case title, status, or member name..."
+             (keyup)="applyFilter($event)">
+    </div>
+  </div>
+
+  <!-- Loading -->
+  @if (isLoading) {
+    <div class="loading-container">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p class="loading-text">Loading investigation teams...</p>
+    </div>
+  }
+
+  <!-- Table Panel -->
+  @if (!isLoading) {
+    <div class="teams-table-panel">
+      <div class="table-panel-header">
+        <div class="table-header-left">
+          <span class="table-dot"></span>
+          <span class="table-header-label">Investigation Team Registry</span>
+        </div>
+        <span class="table-record-count">{{ dataSource.data.length }} cases</span>
+      </div>
+
+      <div class="table-container">
+        <table mat-table [dataSource]="dataSource" matSort class="teams-table"
+               [trackBy]="trackInvestigation">
+
+          <ng-container matColumnDef="title">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>CASE TITLE</th>
+            <td mat-cell *matCellDef="let inv">
+              <div class="case-title-cell">
+                <span class="material-symbols-outlined case-icon">folder_open</span>
+                <span class="case-title-text">{{ inv.title }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>STATUS</th>
+            <td mat-cell *matCellDef="let inv">
+              <span class="case-status-badge" [attr.data-status]="inv.status">
+                <span class="case-status-dot"></span>
+                {{ inv.status | titlecase }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="createdBy">
+            <th mat-header-cell *matHeaderCellDef>LEAD ANALYST</th>
+            <td mat-cell *matCellDef="let inv">
+              @if (inv.createdBy) {
+                <span class="actor-text">{{ getFullName(inv.createdBy) }}</span>
+              } @else {
+                <span class="actor-text muted">—</span>
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="teamMembers">
+            <th mat-header-cell *matHeaderCellDef>TEAM MEMBERS</th>
+            <td mat-cell *matCellDef="let inv">
+              <div class="member-chip-list">
+                @for (member of inv.teamMembers; track trackMember($index, member)) {
+                  <span class="member-chip"
+                        [class.member-chip-creator]="isCreator(inv, member)"
+                        [matTooltip]="member.email">
+                    <span class="member-chip-initials">{{ getInitials(member) }}</span>
+                    <span class="member-chip-name">{{ getFullName(member) }}</span>
+                    @if (isCreator(inv, member)) {
+                      <span class="member-chip-tag" matTooltip="Investigation creator">LEAD</span>
+                    } @else {
+                      <button type="button"
+                              class="member-chip-remove"
+                              [disabled]="pendingChanges.has(inv._id)"
+                              (click)="removeMember(inv, member, $event)"
+                              [attr.aria-label]="'Remove ' + getFullName(member)"
+                              matTooltip="Remove from team">
+                        <span class="material-symbols-outlined">close</span>
+                      </button>
+                    }
+                  </span>
+                }
+                @if (!inv.teamMembers || inv.teamMembers.length === 0) {
+                  <span class="member-empty">No members assigned</span>
+                }
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>ACTIONS</th>
+            <td mat-cell *matCellDef="let inv">
+              <button type="button"
+                      class="add-member-btn"
+                      (click)="openAddMemberDialog(inv)"
+                      [disabled]="pendingChanges.has(inv._id)"
+                      matTooltip="Add team member">
+                <span class="material-symbols-outlined">person_add</span>
+                <span class="add-member-btn-label">Add Member</span>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="team-row"></tr>
+
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell no-data-cell" [attr.colspan]="displayedColumns.length">
+              <div class="no-data-content">
+                <span class="material-symbols-outlined no-data-icon">folder_off</span>
+                <span>No investigations found.</span>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <mat-paginator [pageSizeOptions]="[10, 25, 50]" showFirstLastButtons></mat-paginator>
+    </div>
+  }
+</div>

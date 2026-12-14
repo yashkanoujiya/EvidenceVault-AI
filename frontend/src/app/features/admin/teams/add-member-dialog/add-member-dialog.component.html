@@ -1,0 +1,85 @@
+<h2 mat-dialog-title class="dialog-title">
+  <span class="material-symbols-outlined dialog-title-icon">person_add</span>
+  Add Team Member
+</h2>
+
+<p class="dialog-context">
+  Adding to <span class="dialog-context-target">{{ data.investigationTitle }}</span>
+</p>
+
+<mat-dialog-content class="dialog-content">
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" id="addMemberForm" class="dialog-form">
+
+    <label class="field-label" for="memberSearchInput">Search users</label>
+    <div class="search-wrapper">
+      <span class="material-symbols-outlined search-icon">search</span>
+      <input id="memberSearchInput"
+             class="search-input"
+             type="text"
+             formControlName="query"
+             placeholder="Search by email, first name, or last name..."
+             autocomplete="off">
+      @if (isSearching()) {
+        <mat-spinner diameter="16" class="search-spinner"></mat-spinner>
+      }
+    </div>
+
+    <div class="results-list" role="listbox" aria-label="User candidates">
+      @if (!hasCandidates() && !isSearching()) {
+        @if (form.get('query')?.value) {
+          <div class="results-empty">No matching users available.</div>
+        } @else {
+          <div class="results-empty">Type to search for users to add.</div>
+        }
+      }
+
+      @for (user of candidates(); track trackUser($index, user)) {
+        <button type="button"
+                class="result-item"
+                role="option"
+                [attr.aria-selected]="isSelected(user)"
+                [class.result-item-selected]="isSelected(user)"
+                (click)="selectCandidate(user)">
+          <span class="result-item-main">
+            <span class="result-item-name">{{ getFullName(user) }}</span>
+            <span class="result-item-email">{{ user.email }}</span>
+          </span>
+          <span class="result-item-role">{{ getRoleLabel(user.role) }}</span>
+          @if (isSelected(user)) {
+            <span class="material-symbols-outlined result-item-check">check_circle</span>
+          }
+        </button>
+      }
+    </div>
+
+    <label class="field-label" for="memberRoleSelect">Team role</label>
+    <mat-form-field appearance="outline" class="role-field">
+      <mat-select id="memberRoleSelect" formControlName="role">
+        @for (role of roles; track role.value) {
+          <mat-option [value]="role.value">{{ role.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    @if (errorMessage()) {
+      <div class="dialog-error" role="alert">{{ errorMessage() }}</div>
+    }
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions class="dialog-actions" align="end">
+  <button mat-button type="button" (click)="onCancel()" [disabled]="isSubmitting">
+    Cancel
+  </button>
+  <button mat-raised-button
+          color="primary"
+          type="submit"
+          form="addMemberForm"
+          [disabled]="isSubmitting || !selectedUserId() || form.invalid">
+    @if (isSubmitting) {
+      <mat-spinner diameter="18"></mat-spinner>
+    } @else {
+      <span>Add Member</span>
+    }
+  </button>
+</mat-dialog-actions>

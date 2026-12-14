@@ -1,0 +1,149 @@
+<div class="dashboard-container">
+
+  <!-- Loading State -->
+  @if (isLoading) {
+    <div class="loading-container ev-animation-essential">
+      <mat-spinner diameter="48"></mat-spinner>
+      <p class="loading-text">Initializing Intelligence Hub...</p>
+    </div>
+  }
+
+  <!-- Error State -->
+  @if (errorMessage) {
+    <div class="error-panel">
+      <span class="material-symbols-outlined error-icon">error</span>
+      <div class="error-content">
+        <span class="error-label">SYSTEM ALERT</span>
+        <span class="error-message">{{ errorMessage }}</span>
+      </div>
+    </div>
+  }
+
+  @if (!isLoading && !errorMessage) {
+
+    <!-- KPI Metrics Row -->
+    <div class="kpi-grid">
+
+      <!-- Total Evidence -->
+      <div class="kpi-card ev-animate-fade-in-up ev-animate-delay-1">
+        <div class="kpi-glow kpi-glow-primary"></div>
+        <div class="kpi-header">
+          <span class="kpi-label">
+            <span class="material-symbols-outlined kpi-label-icon">inventory_2</span>
+            Total Evidence
+          </span>
+          <span class="material-symbols-outlined kpi-trend-icon">trending_up</span>
+        </div>
+        <div class="kpi-body">
+          <span class="kpi-value">{{ stats.totalEvidence }}</span>
+          <span class="kpi-meta kpi-meta-primary">Blockchain Registered</span>
+        </div>
+        <div class="kpi-progress">
+          <div class="kpi-progress-bar kpi-progress-primary" style="width: 100%"></div>
+        </div>
+      </div>
+
+      <!-- Pending Analyses -->
+      <div class="kpi-card ev-animate-fade-in-up ev-animate-delay-2">
+        <div class="kpi-glow kpi-glow-warning"></div>
+        <div class="kpi-header">
+          <span class="kpi-label">
+            <span class="material-symbols-outlined kpi-label-icon">hourglass_empty</span>
+            Pending Analyses
+          </span>
+          <span class="material-symbols-outlined kpi-trend-icon">pending_actions</span>
+        </div>
+        <div class="kpi-body">
+          <span class="kpi-value">{{ stats.pendingAnalyses }}</span>
+          <span class="kpi-meta kpi-meta-warning">Awaiting AI Processing</span>
+        </div>
+        <div class="kpi-progress">
+          <div class="kpi-progress-bar kpi-progress-warning" style="width: 45%"></div>
+        </div>
+      </div>
+
+      <!-- Verified Items -->
+      <div class="kpi-card ev-animate-fade-in-up ev-animate-delay-3">
+        <div class="kpi-glow kpi-glow-success"></div>
+        <div class="kpi-header">
+          <span class="kpi-label">
+            <span class="material-symbols-outlined kpi-label-icon">verified_user</span>
+            Verified Items
+          </span>
+          <span class="material-symbols-outlined kpi-trend-icon">check_circle</span>
+        </div>
+        <div class="kpi-body">
+          <span class="kpi-value">{{ stats.verifiedItems }}</span>
+          <span class="kpi-meta kpi-meta-success">Integrity Confirmed</span>
+        </div>
+        <div class="kpi-progress">
+          <div class="kpi-progress-bar kpi-progress-success" style="width: 75%"></div>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="kpi-card ev-animate-fade-in-up ev-animate-delay-4">
+        <div class="kpi-glow kpi-glow-info"></div>
+        <div class="kpi-header">
+          <span class="kpi-label">
+            <span class="material-symbols-outlined kpi-label-icon">bolt</span>
+            Recent Activity (24h)
+          </span>
+          <span class="material-symbols-outlined kpi-trend-icon">schedule</span>
+        </div>
+        <div class="kpi-body">
+          <span class="kpi-value">{{ stats.recentActivity }}</span>
+          <span class="kpi-meta kpi-meta-info">Operations Logged</span>
+        </div>
+        <div class="kpi-progress">
+          <div class="kpi-progress-bar kpi-progress-info" style="width: 60%"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Charts Workspace Grid -->
+    <div class="charts-grid">
+
+      <!-- Activity Timeline Chart -->
+      <div class="chart-panel chart-panel-wide ev-animate-fade-in-up ev-animate-delay-5">
+        <div class="chart-panel-header">
+          <div class="chart-panel-title">
+            <span class="chart-dot"></span>
+            <h3 class="chart-heading">Investigation Activity Timeline</h3>
+          </div>
+          <div class="chart-panel-actions">
+            <span class="chart-time-badge active">7D</span>
+            <span class="chart-time-badge">30D</span>
+          </div>
+        </div>
+        <div class="chart-wrapper">
+          <canvas baseChart
+            [data]="lineChartData"
+            [options]="lineChartOptions"
+            type="line">
+          </canvas>
+        </div>
+      </div>
+
+      <!-- Evidence Status Distribution -->
+      <div class="chart-panel chart-panel-narrow ev-animate-fade-in-up ev-animate-delay-6">
+        <div class="chart-panel-header">
+          <div class="chart-panel-title">
+            <span class="chart-dot chart-dot-secondary"></span>
+            <h3 class="chart-heading">Evidence Status Distribution</h3>
+          </div>
+        </div>
+        <div class="chart-wrapper chart-wrapper-doughnut">
+          <canvas baseChart
+            [data]="doughnutChartData"
+            [options]="doughnutChartOptions"
+            type="doughnut">
+          </canvas>
+        </div>
+      </div>
+
+    </div>
+
+  }
+</div>

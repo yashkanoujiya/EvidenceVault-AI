@@ -1,0 +1,266 @@
+// =============================================================================
+// Add Member Dialog — Forensic Intelligence OS
+// =============================================================================
+// Reuses existing forensic-teal palette tokens and glassmorphism effects.
+// No new design primitives are introduced (Requirement 5.5).
+
+:host ::ng-deep .mat-mdc-dialog-surface {
+  background: rgba(28, 32, 32, 0.98) !important;
+  border: 1px solid rgba(128, 213, 203, 0.2) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 0 32px rgba(15, 118, 110, 0.25) !important;
+}
+
+.dialog-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Inter', sans-serif !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.02em !important;
+  color: var(--ev-text-primary, #e0e3e1) !important;
+  padding: 18px 22px 8px !important;
+  margin: 0 !important;
+  border-bottom: 1px solid var(--ev-border-subtle, rgba(62, 73, 71, 0.3));
+}
+
+.dialog-title-icon {
+  font-size: 18px;
+  color: var(--ev-accent-primary, #80d5cb);
+}
+
+.dialog-context {
+  margin: 0;
+  padding: 8px 22px 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--ev-text-muted, #889391);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.dialog-context-target {
+  color: var(--ev-accent-primary, #80d5cb);
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12px;
+}
+
+// -----------------------------------------------------------------------------
+// Content
+// -----------------------------------------------------------------------------
+
+.dialog-content {
+  min-width: 420px;
+  max-width: 560px;
+  padding: 16px 22px !important;
+  background: transparent !important;
+  color: var(--ev-text-primary, #e0e3e1) !important;
+
+  @media (max-width: 600px) {
+    min-width: 280px;
+  }
+}
+
+.dialog-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.field-label {
+  display: block;
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ev-text-muted, #889391);
+  margin: 4px 0 -2px;
+}
+
+// -----------------------------------------------------------------------------
+// Search input
+// -----------------------------------------------------------------------------
+
+.search-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-icon {
+  position: absolute;
+  left: 12px;
+  font-size: 18px;
+  color: var(--ev-accent-primary, #80d5cb);
+  pointer-events: none;
+}
+
+.search-input {
+  width: 100%;
+  padding: 10px 38px 10px 38px;
+  background: rgba(11, 15, 14, 0.6);
+  border: 1px solid var(--ev-border-default, rgba(62, 73, 71, 0.5));
+  border-radius: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--ev-text-primary, #e0e3e1);
+  outline: none;
+  transition: border-color 0.2s ease;
+
+  &::placeholder { color: rgba(189, 201, 198, 0.3); }
+  &:focus { border-color: var(--ev-accent-primary, #80d5cb); }
+}
+
+.search-spinner {
+  position: absolute;
+  right: 12px;
+}
+
+// -----------------------------------------------------------------------------
+// Result list
+// -----------------------------------------------------------------------------
+
+.results-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid var(--ev-border-subtle, rgba(62, 73, 71, 0.3));
+  border-radius: 6px;
+  background: rgba(11, 15, 14, 0.4);
+}
+
+.results-empty {
+  padding: 16px;
+  text-align: center;
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  color: var(--ev-text-muted, #889391);
+  font-style: italic;
+}
+
+.result-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(62, 73, 71, 0.15);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease;
+
+  &:last-child { border-bottom: none; }
+
+  &:hover {
+    background: rgba(128, 213, 203, 0.06);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ev-accent-primary, #80d5cb);
+    outline-offset: -2px;
+  }
+}
+
+.result-item-selected {
+  background: rgba(128, 213, 203, 0.1) !important;
+  border-color: rgba(128, 213, 203, 0.3);
+}
+
+.result-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.result-item-name {
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ev-text-primary, #e0e3e1);
+}
+
+.result-item-email {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--ev-text-muted, #889391);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.result-item-role {
+  font-family: 'Inter', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(180, 197, 255, 0.08);
+  color: var(--ev-status-info, #b4c5ff);
+  border: 1px solid rgba(180, 197, 255, 0.2);
+}
+
+.result-item-check {
+  font-size: 18px;
+  color: var(--ev-accent-primary, #80d5cb);
+}
+
+// -----------------------------------------------------------------------------
+// Role select
+// -----------------------------------------------------------------------------
+
+.role-field {
+  width: 100%;
+}
+
+// -----------------------------------------------------------------------------
+// Error
+// -----------------------------------------------------------------------------
+
+.dialog-error {
+  margin-top: 4px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: rgba(255, 180, 171, 0.08);
+  border: 1px solid rgba(255, 180, 171, 0.3);
+  color: var(--ev-status-error, #ffb4ab);
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+}
+
+// -----------------------------------------------------------------------------
+// Actions
+// -----------------------------------------------------------------------------
+
+.dialog-actions {
+  padding: 12px 22px !important;
+  border-top: 1px solid var(--ev-border-subtle, rgba(62, 73, 71, 0.3));
+  background: rgba(11, 15, 14, 0.4);
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Inter', sans-serif !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.06em !important;
+    text-transform: uppercase !important;
+  }
+
+  button[mat-raised-button][color="primary"] {
+    box-shadow: 0 0 12px rgba(128, 213, 203, 0.3);
+  }
+}

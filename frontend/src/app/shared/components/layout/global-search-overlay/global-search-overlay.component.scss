@@ -1,0 +1,295 @@
+// =============================================================================
+// GlobalSearchOverlay — EvidenceVault AI Forensic Intelligence OS
+// =============================================================================
+// Dark intelligence-grade search overlay with glassmorphism,
+// forensic teal accents, and command-center aesthetics.
+
+:host {
+  display: block;
+}
+
+// Screen-reader only utility
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.search-overlay {
+  display: flex;
+  flex-direction: column;
+  width: min(720px, calc(100vw - 32px));
+  max-height: 70vh;
+  background: var(--ev-bg-secondary, #101918);
+  border: 1px solid var(--ev-border-subtle, rgba(62, 73, 71, 0.4));
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow:
+    0 24px 48px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(128, 213, 203, 0.08);
+  animation: overlay-in 0.15s ease-out;
+
+  &.mobile {
+    width: 100vw;
+    max-width: none;
+    max-height: 90vh;
+    border-radius: 0;
+  }
+}
+
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+// =============================================================================
+// Header
+// =============================================================================
+
+.search-overlay-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--ev-border-subtle, rgba(62, 73, 71, 0.3));
+}
+
+.search-overlay-icon {
+  color: var(--ev-accent-primary, #80d5cb);
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.search-overlay-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-size: 15px;
+  color: var(--ev-text-primary, #e0e3e1);
+  caret-color: var(--ev-accent-primary, #80d5cb);
+
+  &::placeholder {
+    color: rgba(189, 201, 198, 0.4);
+  }
+}
+
+.search-overlay-spinner {
+  flex-shrink: 0;
+}
+
+.search-overlay-esc {
+  flex-shrink: 0;
+  padding: 4px 8px;
+  background: rgba(49, 54, 53, 0.6);
+  border: 1px solid var(--ev-border-subtle, rgba(62, 73, 71, 0.5));
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ev-text-secondary, #bdc9c6);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+
+  &:hover {
+    background: rgba(49, 54, 53, 0.9);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ev-accent-primary, #80d5cb);
+    outline-offset: 2px;
+  }
+}
+
+// =============================================================================
+// Body
+// =============================================================================
+
+.search-overlay-body {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 120px;
+}
+
+.search-overlay-hint,
+.search-overlay-empty,
+.search-overlay-error {
+  padding: 24px;
+  text-align: center;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  color: var(--ev-text-secondary, #bdc9c6);
+}
+
+.search-overlay-error {
+  color: #ef5350;
+}
+
+.search-overlay-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 32px;
+
+  p {
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    color: var(--ev-text-secondary, #bdc9c6);
+  }
+}
+
+// =============================================================================
+// Groups & Results
+// =============================================================================
+
+.search-overlay-group {
+  padding: 8px;
+  border-top: 1px solid rgba(62, 73, 71, 0.15);
+
+  &:first-child {
+    border-top: none;
+  }
+}
+
+.search-overlay-group-label {
+  margin: 0;
+  padding: 8px 12px 4px;
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--ev-text-tertiary, rgba(189, 201, 198, 0.6));
+}
+
+.search-overlay-result {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.15s ease;
+
+  &:hover,
+  &.is-active {
+    background: rgba(128, 213, 203, 0.06);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ev-accent-primary, #80d5cb);
+    outline-offset: -2px;
+    background: rgba(128, 213, 203, 0.08);
+  }
+}
+
+.search-overlay-result-icon {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: rgba(128, 213, 203, 0.08);
+  flex-shrink: 0;
+
+  .material-symbols-outlined {
+    font-size: 18px;
+    color: var(--ev-accent-primary, #80d5cb);
+  }
+}
+
+.search-overlay-result-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.search-overlay-result-title {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ev-text-primary, #e0e3e1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.search-overlay-result-subtitle {
+  margin: 2px 0 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--ev-text-secondary, #bdc9c6);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.search-overlay-result-badge {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border: 1px solid rgba(128, 213, 203, 0.4);
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ev-accent-primary, #80d5cb);
+  letter-spacing: 0.5px;
+}
+
+// =============================================================================
+// Footer
+// =============================================================================
+
+.search-overlay-footer {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 20px;
+  border-top: 1px solid var(--ev-border-subtle, rgba(62, 73, 71, 0.3));
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  color: var(--ev-text-secondary, #bdc9c6);
+}
+
+.search-overlay-hint-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  .material-symbols-outlined {
+    font-size: 14px;
+  }
+}
+
+.search-overlay-esc-small {
+  padding: 1px 5px;
+  border: 1px solid var(--ev-border-subtle, rgba(62, 73, 71, 0.5));
+  border-radius: 3px;
+  font-size: 10px;
+}
+
+.search-overlay-status {
+  margin-left: auto;
+  color: var(--ev-accent-primary, #80d5cb);
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}

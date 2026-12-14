@@ -1,0 +1,373 @@
+<div class="report-container">
+  <!-- Loading State -->
+  @if (isLoading()) {
+    <div class="loading-container">
+      <mat-spinner diameter="48"></mat-spinner>
+      <p>Generating court-ready report...</p>
+    </div>
+  }
+
+  <!-- Error State -->
+  @if (errorMessage()) {
+    <mat-card class="error-card">
+      <mat-card-content>
+        <div class="error-content">
+          <mat-icon color="warn">error_outline</mat-icon>
+          <span>{{ errorMessage() }}</span>
+        </div>
+        <button mat-button color="primary" (click)="goBack()">
+          <mat-icon>arrow_back</mat-icon> Go Back
+        </button>
+      </mat-card-content>
+    </mat-card>
+  }
+
+  <!-- Report Content -->
+  @if (report(); as r) {
+    <!-- Report Header / Actions -->
+    <div class="report-header no-print">
+      <div class="header-left">
+        <button mat-icon-button (click)="goBack()" aria-label="Go back">
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+        <h1>Court-Ready Evidence Report</h1>
+      </div>
+      <div class="header-actions">
+        <button mat-raised-button color="primary" (click)="exportPdf()">
+          <mat-icon>picture_as_pdf</mat-icon>
+          Export PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- Print Header (visible only in print) -->
+    <div class="print-header print-only">
+      <h1>EvidenceVault AI — Court-Ready Evidence Report</h1>
+      <p class="report-meta">
+        Generated: {{ formatDate(r.reportMetadata.generatedAt) }} |
+        Evidence ID: {{ r.reportMetadata.evidenceId }} |
+        Report Version: {{ r.reportMetadata.reportVersion }}
+      </p>
+    </div>
+
+    <!-- Section 1: Evidence Summary -->
+    <mat-card class="report-section">
+      <mat-card-header>
+        <mat-icon mat-card-avatar>description</mat-icon>
+        <mat-card-title>Evidence Summary</mat-card-title>
+        <mat-card-subtitle>Basic information about the evidence item</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="info-label">Filename</span>
+            <span class="info-value">{{ r.evidenceSummary.originalFilename }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">File Type</span>
+            <span class="info-value">{{ r.evidenceSummary.fileType }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Category</span>
+            <span class="info-value">{{ r.evidenceSummary.category }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">File Size</span>
+            <span class="info-value">{{ formatFileSize(r.evidenceSummary.fileSize) }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">SHA-256 Hash</span>
+            <span class="info-value hash-value">{{ r.evidenceSummary.sha256Hash }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Status</span>
+            <span class="info-value">{{ r.evidenceSummary.status }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Uploaded At</span>
+            <span class="info-value">{{ formatDate(r.evidenceSummary.uploadedAt) }}</span>
+          </div>
+          @if (r.evidenceSummary.uploadedBy) {
+            <div class="info-item">
+              <span class="info-label">Uploaded By</span>
+              <span class="info-value">
+                {{ r.evidenceSummary.uploadedBy.firstName }} {{ r.evidenceSummary.uploadedBy.lastName }}
+                ({{ r.evidenceSummary.uploadedBy.role }})
+              </span>
+            </div>
+          }
+          @if (r.evidenceSummary.investigation) {
+            <div class="info-item">
+              <span class="info-label">Investigation</span>
+              <span class="info-value">{{ r.evidenceSummary.investigation.title }} ({{ r.evidenceSummary.investigation.status }})</span>
+            </div>
+          }
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Section 2: Heuristic score (uncalibrated) -->
+    <mat-card class="report-section">
+      <mat-card-header>
+        <mat-icon mat-card-avatar>security</mat-icon>
+        <mat-card-title>Authenticity Analysis</mat-card-title>
+        <mat-card-subtitle>AI-powered authenticity assessment</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        @if (r.authenticityAnalysis.authenticityScore !== null) {
+          <div class="score-section">
+            <div class="score-display">
+              <div class="score-circle" [class]="getScoreColor(r.authenticityAnalysis.authenticityScore)">
+                <span class="score-value">{{ r.authenticityAnalysis.authenticityScore }}</span>
+                <span class="score-max">/100</span>
+              </div>
+              <div class="score-info">
+                <span class="score-label">{{ getScoreLabel(r.authenticityAnalysis.authenticityScore) }}</span>
+                <mat-progress-bar
+                  mode="determinate"
+                  [value]="r.authenticityAnalysis.authenticityScore"
+                  [color]="getScoreColor(r.authenticityAnalysis.authenticityScore)">
+                </mat-progress-bar>
+              </div>
+            </div>
+          </div>
+
+          <mat-divider></mat-divider>
+
+          <!-- Classifications -->
+          @if (r.authenticityAnalysis.classifications?.length) {
+            <div class="subsection">
+              <h3>Classifications</h3>
+              <mat-chip-set>
+                @for (cls of r.authenticityAnalysis.classifications; track cls) {
+                  <mat-chip>{{ cls }}</mat-chip>
+                }
+              </mat-chip-set>
+            </div>
+          }
+
+          <!-- Forensic Summary -->
+          @if (r.authenticityAnalysis.forensicSummary) {
+            <div class="subsection">
+              <h3>Forensic Summary</h3>
+              <app-forensic-summary
+                [summaryText]="r.authenticityAnalysis.forensicSummary"
+                [summaryMetadata]="r.authenticityAnalysis.summaryMetadata || null">
+              </app-forensic-summary>
+            </div>
+          }
+
+          <!-- Anomalies -->
+          @if (r.authenticityAnalysis.anomalies?.length) {
+            <div class="subsection">
+              <h3>Detected Anomalies</h3>
+              <div class="anomaly-list">
+                @for (anomaly of r.authenticityAnalysis.anomalies; track anomaly.description) {
+                  <div class="anomaly-item">
+                    <mat-icon color="warn">warning</mat-icon>
+                    <div class="anomaly-details">
+                      <span class="anomaly-type">{{ anomaly.type }}</span>
+                      <span class="anomaly-desc">{{ anomaly.description }}</span>
+                      <span class="anomaly-region">
+                        Region: ({{ anomaly.region.x }}, {{ anomaly.region.y }}) {{ anomaly.region.w }}×{{ anomaly.region.h }}
+                      </span>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- Extracted Text -->
+          @if (r.authenticityAnalysis.extractedText) {
+            <div class="subsection">
+              <h3>Extracted Text (OCR)</h3>
+              <pre class="extracted-text">{{ r.authenticityAnalysis.extractedText }}</pre>
+            </div>
+          }
+
+          <!-- Metadata -->
+          @if (r.authenticityAnalysis.metadata) {
+            <div class="subsection">
+              <h3>File Metadata</h3>
+              <div class="metadata-grid">
+                @if (r.authenticityAnalysis.metadata.creationDate) {
+                  <div class="metadata-item">
+                    <span class="meta-label">Creation Date</span>
+                    <span class="meta-value">{{ r.authenticityAnalysis.metadata.creationDate.value || 'N/A' }}</span>
+                    <span class="meta-confidence">{{ r.authenticityAnalysis.metadata.creationDate.confidence }}</span>
+                  </div>
+                }
+                @if (r.authenticityAnalysis.metadata.deviceInfo) {
+                  <div class="metadata-item">
+                    <span class="meta-label">Device Info</span>
+                    <span class="meta-value">{{ r.authenticityAnalysis.metadata.deviceInfo.value || 'N/A' }}</span>
+                    <span class="meta-confidence">{{ r.authenticityAnalysis.metadata.deviceInfo.confidence }}</span>
+                  </div>
+                }
+                @if (r.authenticityAnalysis.metadata.geolocation) {
+                  <div class="metadata-item">
+                    <span class="meta-label">Geolocation</span>
+                    <span class="meta-value">{{ r.authenticityAnalysis.metadata.geolocation.value || 'N/A' }}</span>
+                    <span class="meta-confidence">{{ r.authenticityAnalysis.metadata.geolocation.confidence }}</span>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          <!-- Analysis Timing -->
+          @if (r.authenticityAnalysis.analyzedAt) {
+            <div class="subsection analysis-timing">
+              <span>Analyzed: {{ formatDate(r.authenticityAnalysis.analyzedAt!) }}</span>
+              @if (r.authenticityAnalysis.processingTimeMs) {
+                <span>Processing Time: {{ r.authenticityAnalysis.processingTimeMs }}ms</span>
+              }
+            </div>
+          }
+        } @else {
+          <div class="not-available">
+            <mat-icon>info</mat-icon>
+            <span>{{ r.authenticityAnalysis.reason || 'AI analysis not available for this evidence item.' }}</span>
+          </div>
+        }
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Section 3: Integrity Proof -->
+    <mat-card class="report-section">
+      <mat-card-header>
+        <mat-icon mat-card-avatar>verified_user</mat-icon>
+        <mat-card-title>Blockchain Integrity Verification</mat-card-title>
+        <mat-card-subtitle>Tamper-proof verification via blockchain</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        @if (r.integrityVerification.status !== 'not_registered') {
+          <div class="verification-status" [class]="getVerificationColor(r.integrityVerification.status)">
+            <mat-icon>{{ getVerificationIcon(r.integrityVerification.status) }}</mat-icon>
+            <span class="status-text">{{ r.integrityVerification.status | uppercase }}</span>
+          </div>
+
+          @if (r.integrityVerification.blockchainMetadata) {
+            <div class="info-grid">
+              <div class="info-item">
+                <span class="info-label">Transaction Hash</span>
+                <span class="info-value hash-value">{{ r.integrityVerification.blockchainMetadata.txHash }}</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Block Number</span>
+                <span class="info-value">{{ r.integrityVerification.blockchainMetadata.blockNumber }}</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Registered At</span>
+                <span class="info-value">{{ formatDate(r.integrityVerification.blockchainMetadata.registeredAt) }}</span>
+              </div>
+              @if (r.integrityVerification.sha256Hash) {
+                <div class="info-item">
+                  <span class="info-label">On-Chain Hash</span>
+                  <span class="info-value hash-value">{{ r.integrityVerification.sha256Hash }}</span>
+                </div>
+              }
+            </div>
+          }
+
+          @if (r.integrityVerification.verificationResult) {
+            <div class="verification-result">
+              <h3>Verification Result</h3>
+              <div class="verification-status" [class]="getVerificationColor(r.integrityVerification.verificationResult.status)">
+                <mat-icon>{{ getVerificationIcon(r.integrityVerification.verificationResult.status) }}</mat-icon>
+                <span>{{ r.integrityVerification.verificationResult.status }}</span>
+              </div>
+              @if (r.integrityVerification.verificationResult.error) {
+                <p class="verification-error">{{ r.integrityVerification.verificationResult.error }}</p>
+              }
+            </div>
+          }
+        } @else {
+          <div class="not-available">
+            <mat-icon>info</mat-icon>
+            <span>{{ r.integrityVerification.reason || 'Evidence has not been registered on the blockchain.' }}</span>
+          </div>
+        }
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Section 4: Chain of Custody -->
+    <mat-card class="report-section">
+      <mat-card-header>
+        <mat-icon mat-card-avatar>link</mat-icon>
+        <mat-card-title>Chain of Custody</mat-card-title>
+        <mat-card-subtitle>Complete chronological record of evidence handling</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        @if (r.chainIntegrity) {
+          <div class="chain-integrity" [class.valid]="r.chainIntegrity.valid" [class.invalid]="!r.chainIntegrity.valid">
+            <mat-icon>{{ r.chainIntegrity.valid ? 'check_circle' : 'error' }}</mat-icon>
+            <span>
+              Chain Integrity: {{ r.chainIntegrity.valid ? 'VERIFIED' : 'BROKEN' }}
+              ({{ r.chainIntegrity.entriesVerified }} entries verified)
+            </span>
+            @if (r.chainIntegrity.brokenAt !== null) {
+              <span class="broken-at">Chain broken at entry #{{ r.chainIntegrity.brokenAt }}</span>
+            }
+          </div>
+        }
+
+        @if (r.chainOfCustody.length > 0) {
+          <table mat-table [dataSource]="r.chainOfCustody" class="custody-table">
+            <ng-container matColumnDef="action">
+              <th mat-header-cell *matHeaderCellDef>Action</th>
+              <td mat-cell *matCellDef="let entry">{{ entry.action }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="actorId">
+              <th mat-header-cell *matHeaderCellDef>Actor</th>
+              <td mat-cell *matCellDef="let entry">{{ entry.actorId || 'System' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="timestamp">
+              <th mat-header-cell *matHeaderCellDef>Timestamp</th>
+              <td mat-cell *matCellDef="let entry">{{ formatDate(entry.timestamp) }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="details">
+              <th mat-header-cell *matHeaderCellDef>Details</th>
+              <td mat-cell *matCellDef="let entry">
+                @if (entry.details) {
+                  <span class="details-text" [matTooltip]="entry.details | json">
+                    {{ entry.details | json | slice:0:50 }}...
+                  </span>
+                } @else {
+                  —
+                }
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="custodyColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: custodyColumns;"></tr>
+          </table>
+        } @else {
+          <div class="not-available">
+            <mat-icon>info</mat-icon>
+            <span>No chain-of-custody entries recorded.</span>
+          </div>
+        }
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Report Footer (print) -->
+    <div class="report-footer print-only">
+      <mat-divider></mat-divider>
+      <p>
+        This report was generated by EvidenceVault AI Platform.
+        Report ID: {{ r.reportMetadata.evidenceId }} |
+        Version: {{ r.reportMetadata.reportVersion }} |
+        Generated: {{ formatDate(r.reportMetadata.generatedAt) }}
+      </p>
+      <p>
+        This document is intended for use in legal proceedings. The integrity of this report
+        is backed by blockchain verification and immutable audit trails.
+      </p>
+    </div>
+  }
+</div>

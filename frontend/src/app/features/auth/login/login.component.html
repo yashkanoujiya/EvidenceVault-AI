@@ -1,0 +1,147 @@
+<div class="login-page">
+
+  <!-- Left Panel: Intelligence Feed -->
+  <section class="intel-panel">
+    <div class="intel-grid-overlay"></div>
+    <div class="intel-scanline"></div>
+
+    <!-- Branding -->
+    <div class="intel-header">
+      <h1 class="intel-brand">EVIDENCEVAULT</h1>
+      <span class="intel-version">FORENSIC INTELLIGENCE ENGINE v4.2</span>
+    </div>
+
+    <!-- Terminal Feed -->
+    <div class="intel-feed-container">
+      <div class="intel-feed-panel">
+        <div class="feed-header">
+          <span class="material-symbols-outlined feed-icon">terminal</span>
+          <span class="feed-title">SYSTEM_TELEMETRY</span>
+          <span class="feed-status">
+            <span class="feed-dot"></span>
+            LIVE
+          </span>
+        </div>
+        <div class="feed-content">
+          <p class="feed-line">&gt; [OK] Cryptographic modules loaded</p>
+          <p class="feed-line">&gt; [INFO] Secure socket layer active on port 443</p>
+          <p class="feed-line">&gt; [INFO] Blockchain node synchronized</p>
+          <p class="feed-line feed-highlight">&gt; SECURE_TUNNEL_ESTABLISHED</p>
+          <p class="feed-line">&gt; [INFO] Evidence registry online</p>
+          <p class="feed-line">&gt; [OK] AI analysis pipeline ready</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Status -->
+    <div class="intel-footer">
+      <div class="intel-footer-item">
+        <span class="material-symbols-outlined">enhanced_encryption</span>
+        <span>AES-256 ACTIVE</span>
+      </div>
+      <div class="intel-footer-item">
+        <span class="material-symbols-outlined">shield</span>
+        <span>INTEGRITY VERIFIED</span>
+      </div>
+      <div class="intel-footer-item">
+        <span class="material-symbols-outlined">account_balance_wallet</span>
+        <span>BLOCKCHAIN SYNC</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Right Panel: Access Portal -->
+  <section class="access-panel">
+    <div class="access-glow-top"></div>
+    <div class="access-glow-bottom"></div>
+
+    <div class="login-card">
+      <!-- Lock Icon -->
+      <div class="login-icon-ring">
+        <span class="material-symbols-outlined login-lock-icon">lock</span>
+      </div>
+
+      <h2 class="login-title">Access Intelligence System</h2>
+      <p class="login-subtitle">Enter credentials to authorize session</p>
+
+      <!-- Error Banner -->
+      @if (errorMessage()) {
+        <div class="error-banner" role="alert">
+          <span class="material-symbols-outlined">error</span>
+          <span>{{ errorMessage() }}</span>
+        </div>
+      }
+
+      <!-- Login Form -->
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+        <div class="field-group">
+          <label class="field-label">INVESTIGATOR_ID</label>
+          <mat-form-field appearance="outline" class="full-width forensic-field">
+            <input matInput
+                   formControlName="email"
+                   type="email"
+                   placeholder="analyst@ev-ai.internal"
+                   autocomplete="email">
+            <mat-icon matPrefix>fingerprint</mat-icon>
+            @if (loginForm.get('email')?.hasError('required') && loginForm.get('email')?.touched) {
+              <mat-error>Investigator ID is required</mat-error>
+            }
+            @if (loginForm.get('email')?.hasError('email') && loginForm.get('email')?.touched) {
+              <mat-error>Invalid identifier format</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">PASSPHRASE_HASH</label>
+          <mat-form-field appearance="outline" class="full-width forensic-field">
+            <input matInput
+                   formControlName="password"
+                   [type]="hidePassword() ? 'password' : 'text'"
+                   placeholder="••••••••••••"
+                   autocomplete="current-password">
+            <mat-icon matPrefix>key</mat-icon>
+            <button mat-icon-button
+                    matSuffix
+                    type="button"
+                    (click)="togglePasswordVisibility()"
+                    [attr.aria-label]="hidePassword() ? 'Show password' : 'Hide password'">
+              <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            @if (loginForm.get('password')?.hasError('required') && loginForm.get('password')?.touched) {
+              <mat-error>Passphrase is required</mat-error>
+            }
+            @if (loginForm.get('password')?.hasError('minlength') && loginForm.get('password')?.touched) {
+              <mat-error>Minimum 6 characters required</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <!-- Submit Button -->
+        <button class="login-submit-btn"
+                type="submit"
+                [disabled]="isLoading()">
+          @if (isLoading()) {
+            <mat-spinner diameter="18" class="btn-spinner"></mat-spinner>
+            <span>Establishing Connection...</span>
+          } @else {
+            <span>Establish Connection</span>
+            <span class="material-symbols-outlined">sensors</span>
+          }
+        </button>
+      </form>
+
+      <!-- Footer Links -->
+      <div class="login-footer">
+        <a routerLink="/auth/recovery" class="login-recovery-link">
+          <span class="material-symbols-outlined">key_off</span>
+          Decrypt Passphrase?
+        </a>
+        <span class="login-footer-text">
+          New investigator?
+          <a routerLink="/auth/onboarding/identity" class="login-footer-link">Begin Onboarding</a>
+        </span>
+      </div>
+    </div>
+  </section>
+</div>

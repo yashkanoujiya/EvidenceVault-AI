@@ -1,0 +1,184 @@
+<div class="register-page">
+
+  <!-- Left Panel: Intelligence Sidebar -->
+  <section class="intel-panel">
+    <div class="intel-grid-overlay"></div>
+    <div class="intel-scanline"></div>
+
+    <!-- Branding -->
+    <div class="intel-header">
+      <h1 class="intel-brand">EVIDENCEVAULT</h1>
+      <span class="intel-version">INVESTIGATOR ONBOARDING PROTOCOL</span>
+    </div>
+
+    <!-- Onboarding Steps -->
+    <div class="onboarding-steps">
+      <div class="step step-active">
+        <div class="step-marker"><span class="step-number">01</span></div>
+        <div class="step-info">
+          <span class="step-title">Identity Verification</span>
+          <span class="step-desc">Provide credentials for clearance</span>
+        </div>
+      </div>
+      <div class="step-connector"></div>
+      <div class="step">
+        <div class="step-marker"><span class="step-number">02</span></div>
+        <div class="step-info">
+          <span class="step-title">Security Configuration</span>
+          <span class="step-desc">MFA & encryption setup</span>
+        </div>
+      </div>
+      <div class="step-connector"></div>
+      <div class="step">
+        <div class="step-marker"><span class="step-number">03</span></div>
+        <div class="step-info">
+          <span class="step-title">Activation Complete</span>
+          <span class="step-desc">Access intelligence system</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Status -->
+    <div class="intel-footer">
+      <div class="intel-footer-item">
+        <span class="material-symbols-outlined">enhanced_encryption</span>
+        <span>AES-256 ACTIVE</span>
+      </div>
+      <div class="intel-footer-item">
+        <span class="material-symbols-outlined">shield</span>
+        <span>SECURE CHANNEL</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Right Panel: Registration Form -->
+  <section class="access-panel">
+    <div class="access-glow-top"></div>
+    <div class="access-glow-bottom"></div>
+
+    <div class="register-card">
+      <!-- Header -->
+      <div class="register-icon-ring">
+        <span class="material-symbols-outlined register-icon">person_add</span>
+      </div>
+      <h2 class="register-title">Investigator Identity Verification</h2>
+      <p class="register-subtitle">Provide credentials to initiate clearance protocol</p>
+
+      <!-- Error Banner -->
+      @if (errorMessage()) {
+        <div class="error-banner" role="alert">
+          <span class="material-symbols-outlined">error</span>
+          <span>{{ errorMessage() }}</span>
+        </div>
+      }
+
+      <!-- Success Banner -->
+      @if (successMessage()) {
+        <div class="success-banner" role="status">
+          <span class="material-symbols-outlined">check_circle</span>
+          <span>{{ successMessage() }}</span>
+        </div>
+      }
+
+      <!-- Registration Form -->
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="register-form">
+        <div class="name-row">
+          <div class="field-group">
+            <label class="field-label">FIRST_NAME</label>
+            <mat-form-field appearance="outline" class="forensic-field">
+              <input matInput formControlName="firstName" placeholder="First name" autocomplete="given-name">
+              <mat-icon matPrefix>person</mat-icon>
+              @if (registerForm.get('firstName')?.hasError('required') && registerForm.get('firstName')?.touched) {
+                <mat-error>Required</mat-error>
+              }
+              @if (registerForm.get('firstName')?.hasError('minlength') && registerForm.get('firstName')?.touched) {
+                <mat-error>Min 2 characters</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">LAST_NAME</label>
+            <mat-form-field appearance="outline" class="forensic-field">
+              <input matInput formControlName="lastName" placeholder="Last name" autocomplete="family-name">
+              <mat-icon matPrefix>person</mat-icon>
+              @if (registerForm.get('lastName')?.hasError('required') && registerForm.get('lastName')?.touched) {
+                <mat-error>Required</mat-error>
+              }
+              @if (registerForm.get('lastName')?.hasError('minlength') && registerForm.get('lastName')?.touched) {
+                <mat-error>Min 2 characters</mat-error>
+              }
+            </mat-form-field>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">INVESTIGATOR_ID</label>
+          <mat-form-field appearance="outline" class="full-width forensic-field">
+            <input matInput formControlName="email" type="email" placeholder="analyst@ev-ai.internal" autocomplete="email">
+            <mat-icon matPrefix>fingerprint</mat-icon>
+            @if (registerForm.get('email')?.hasError('required') && registerForm.get('email')?.touched) {
+              <mat-error>Investigator ID is required</mat-error>
+            }
+            @if (registerForm.get('email')?.hasError('email') && registerForm.get('email')?.touched) {
+              <mat-error>Invalid identifier format</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">PASSPHRASE_HASH</label>
+          <mat-form-field appearance="outline" class="full-width forensic-field">
+            <input matInput formControlName="password" [type]="hidePassword() ? 'password' : 'text'" placeholder="••••••••••••" autocomplete="new-password">
+            <mat-icon matPrefix>key</mat-icon>
+            <button mat-icon-button matSuffix type="button" (click)="togglePasswordVisibility()" [attr.aria-label]="hidePassword() ? 'Show' : 'Hide'">
+              <mat-icon>{{ hidePassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            @if (registerForm.get('password')?.hasError('required') && registerForm.get('password')?.touched) {
+              <mat-error>Passphrase is required</mat-error>
+            }
+            @if (registerForm.get('password')?.hasError('minlength') && registerForm.get('password')?.touched) {
+              <mat-error>Minimum 8 characters</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">CONFIRM_PASSPHRASE</label>
+          <mat-form-field appearance="outline" class="full-width forensic-field">
+            <input matInput formControlName="confirmPassword" [type]="hideConfirmPassword() ? 'password' : 'text'" placeholder="••••••••••••" autocomplete="new-password">
+            <mat-icon matPrefix>lock_outline</mat-icon>
+            <button mat-icon-button matSuffix type="button" (click)="toggleConfirmPasswordVisibility()" [attr.aria-label]="hideConfirmPassword() ? 'Show' : 'Hide'">
+              <mat-icon>{{ hideConfirmPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            @if (registerForm.get('confirmPassword')?.hasError('required') && registerForm.get('confirmPassword')?.touched) {
+              <mat-error>Confirmation required</mat-error>
+            }
+            @if (registerForm.get('confirmPassword')?.hasError('passwordMismatch') && registerForm.get('confirmPassword')?.touched) {
+              <mat-error>Passphrases do not match</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <!-- Submit -->
+        <button class="register-submit-btn" type="submit" [disabled]="isLoading()">
+          @if (isLoading()) {
+            <mat-spinner diameter="18" class="btn-spinner"></mat-spinner>
+            <span>Initiating Clearance...</span>
+          } @else {
+            <span>Request Clearance</span>
+            <span class="material-symbols-outlined">rocket_launch</span>
+          }
+        </button>
+      </form>
+
+      <!-- Footer -->
+      <div class="register-footer">
+        <span class="register-footer-text">
+          Already authorized?
+          <a routerLink="/auth/login" class="register-footer-link">Access Portal</a>
+        </span>
+      </div>
+    </div>
+  </section>
+</div>

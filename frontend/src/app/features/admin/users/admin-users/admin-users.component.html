@@ -1,0 +1,304 @@
+<div class="admin-users-container">
+
+  <!-- Header -->
+  <div class="admin-users-header">
+    <div class="header-title-section">
+      <span class="material-symbols-outlined header-icon">manage_accounts</span>
+      <div>
+        <h1 class="header-title">User Management</h1>
+        <p class="header-subtitle">Identity, access, and lifecycle controls</p>
+      </div>
+    </div>
+
+    <button type="button"
+            class="create-user-btn"
+            (click)="createUser()"
+            matTooltip="Create a new user account">
+      <span class="material-symbols-outlined">person_add</span>
+      <span>Create User</span>
+    </button>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-panel">
+    <div class="filter-search">
+      <span class="material-symbols-outlined filter-search-icon">search</span>
+      <input class="filter-search-input"
+             type="text"
+             placeholder="Search by email, first name, or last name..."
+             [value]="searchQuery"
+             (input)="onSearchInput($event)"
+             aria-label="Search users">
+    </div>
+
+    <div class="filter-selects">
+      <label class="filter-select">
+        <span class="filter-select-label">Role</span>
+        <select [value]="roleFilter"
+                (change)="onRoleFilterChange($any($event.target).value)"
+                aria-label="Filter by role">
+          @for (option of roleOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="filter-select">
+        <span class="filter-select-label">Status</span>
+        <select [value]="isDisabledFilter"
+                (change)="onDisabledFilterChange($any($event.target).value)"
+                aria-label="Filter by disabled state">
+          @for (option of disabledOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="filter-select">
+        <span class="filter-select-label">MFA</span>
+        <select [value]="mfaEnabledFilter"
+                (change)="onMfaFilterChange($any($event.target).value)"
+                aria-label="Filter by MFA-enabled state">
+          @for (option of mfaOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </label>
+
+      @if (hasActiveFilters()) {
+        <button type="button"
+                class="reset-filters-btn"
+                (click)="resetFilters()"
+                matTooltip="Clear all filters">
+          <span class="material-symbols-outlined">filter_alt_off</span>
+          <span>Reset</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Loading -->
+  @if (isLoading) {
+    <div class="loading-container">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p class="loading-text">Loading user registry...</p>
+    </div>
+  }
+
+  <!-- Table Panel -->
+  @if (!isLoading) {
+    <div class="users-table-panel">
+      <div class="table-panel-header">
+        <div class="table-header-left">
+          <span class="table-dot"></span>
+          <span class="table-header-label">User Account Registry</span>
+        </div>
+        <span class="table-record-count">{{ totalCount }} users</span>
+      </div>
+
+      <div class="table-container">
+        <table mat-table
+               [dataSource]="dataSource"
+               matSort
+               class="users-table"
+               [trackBy]="trackUser">
+
+          <!-- Name -->
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>NAME</th>
+            <td mat-cell *matCellDef="let user">
+              <div class="name-cell">
+                <span class="name-initials">{{ getInitials(user) }}</span>
+                <div class="name-text-block">
+                  <span class="name-text">{{ getFullName(user) }}</span>
+                  @if (user.mustChangePassword) {
+                    <span class="name-flag" matTooltip="User must change password on next login">
+                      <span class="material-symbols-outlined">key</span>
+                      Must change password
+                    </span>
+                  }
+                </div>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Email -->
+          <ng-container matColumnDef="email">
+            <th mat-header-cell *matHeaderCellDef>EMAIL</th>
+            <td mat-cell *matCellDef="let user">
+              <span class="email-text">{{ user.email }}</span>
+            </td>
+          </ng-container>
+
+          <!-- Role -->
+          <ng-container matColumnDef="role">
+            <th mat-header-cell *matHeaderCellDef>ROLE</th>
+            <td mat-cell *matCellDef="let user">
+              <span class="role-badge" [attr.data-role]="user.role">
+                <span class="role-dot"></span>
+                {{ getRoleLabel(user.role) }}
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- Status -->
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>STATUS</th>
+            <td mat-cell *matCellDef="let user">
+              @if (user.isDisabled) {
+                <span class="status-badge status-disabled"
+                      [matTooltip]="user.disabledAt
+                        ? 'Disabled at ' + formatDate(user.disabledAt)
+                        : 'Account disabled'">
+                  <span class="status-dot"></span>
+                  Disabled
+                </span>
+              } @else {
+                <span class="status-badge status-active">
+                  <span class="status-dot"></span>
+                  Active
+                </span>
+              }
+            </td>
+          </ng-container>
+
+          <!-- MFA -->
+          <ng-container matColumnDef="mfa">
+            <th mat-header-cell *matHeaderCellDef>MFA</th>
+            <td mat-cell *matCellDef="let user">
+              @if (user.mfaEnabled) {
+                <span class="mfa-badge mfa-enabled" matTooltip="TOTP enrolled">
+                  <span class="material-symbols-outlined">verified_user</span>
+                  Enabled
+                </span>
+              } @else {
+                <span class="mfa-badge mfa-disabled" matTooltip="No authenticator on file">
+                  <span class="material-symbols-outlined">remove_moderator</span>
+                  Off
+                </span>
+              }
+            </td>
+          </ng-container>
+
+          <!-- Last Login -->
+          <ng-container matColumnDef="lastLogin">
+            <th mat-header-cell *matHeaderCellDef>LAST LOGIN</th>
+            <td mat-cell *matCellDef="let user">
+              <span class="actor-text" [class.muted]="!user.lastLogin">
+                {{ formatDate(user.lastLogin) }}
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- Actions -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="actions-header">ACTIONS</th>
+            <td mat-cell *matCellDef="let user" class="actions-cell">
+              <button type="button"
+                      class="row-action-btn"
+                      [matMenuTriggerFor]="rowMenu"
+                      [matMenuTriggerData]="{ user: user }"
+                      [disabled]="isPending(user)"
+                      [attr.aria-label]="'Actions for ' + getFullName(user)"
+                      matTooltip="Row actions">
+                @if (isPending(user)) {
+                  <mat-spinner diameter="16"></mat-spinner>
+                } @else {
+                  <span class="material-symbols-outlined">more_horiz</span>
+                }
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row
+              *matRowDef="let row; columns: displayedColumns;"
+              class="user-row"
+              [class.user-row-disabled]="row.isDisabled"></tr>
+
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell no-data-cell" [attr.colspan]="displayedColumns.length">
+              <div class="no-data-content">
+                <span class="material-symbols-outlined no-data-icon">person_off</span>
+                <span>No users match the current filters.</span>
+                @if (hasActiveFilters()) {
+                  <button type="button"
+                          class="reset-filters-btn reset-filters-btn-inline"
+                          (click)="resetFilters()">
+                    <span class="material-symbols-outlined">filter_alt_off</span>
+                    <span>Reset filters</span>
+                  </button>
+                }
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <mat-paginator
+        [length]="totalCount"
+        [pageSize]="pageSize"
+        [pageIndex]="pageIndex"
+        [pageSizeOptions]="pageSizeOptions"
+        showFirstLastButtons
+        (page)="onPageChange($event)">
+      </mat-paginator>
+    </div>
+  }
+
+  <!-- Shared row-action menu -->
+  <mat-menu #rowMenu="matMenu" class="users-row-menu" xPosition="before">
+    <ng-template matMenuContent let-user="user">
+      <button mat-menu-item
+              type="button"
+              class="row-menu-item"
+              (click)="editUser(user, $event)">
+        <span class="material-symbols-outlined row-menu-icon">edit</span>
+        <span>Edit</span>
+      </button>
+
+      @if (user.isDisabled) {
+        <button mat-menu-item
+                type="button"
+                class="row-menu-item"
+                (click)="toggleDisabled(user, $event)">
+          <span class="material-symbols-outlined row-menu-icon row-menu-icon-success">check_circle</span>
+          <span>Enable</span>
+        </button>
+      } @else {
+        <button mat-menu-item
+                type="button"
+                class="row-menu-item"
+                (click)="toggleDisabled(user, $event)">
+          <span class="material-symbols-outlined row-menu-icon row-menu-icon-warning">block</span>
+          <span>Disable</span>
+        </button>
+      }
+
+      <button mat-menu-item
+              type="button"
+              class="row-menu-item"
+              [disabled]="!user.mfaEnabled"
+              (click)="resetMfa(user, $event)">
+        <span class="material-symbols-outlined row-menu-icon">lock_reset</span>
+        <span>Reset MFA</span>
+      </button>
+
+      <button mat-menu-item
+              type="button"
+              class="row-menu-item"
+              (click)="forcePasswordReset(user, $event)">
+        <span class="material-symbols-outlined row-menu-icon">key</span>
+        <span>Force Password Reset</span>
+      </button>
+
+      <button mat-menu-item
+              type="button"
+              class="row-menu-item"
+              (click)="terminateSessions(user, $event)">
+        <span class="material-symbols-outlined row-menu-icon row-menu-icon-warning">logout</span>
+        <span>Terminate Sessions</span>
+      </button>
+    </ng-template>
+  </mat-menu>
+</div>

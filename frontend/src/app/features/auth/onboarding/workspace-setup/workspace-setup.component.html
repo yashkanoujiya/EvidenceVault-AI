@@ -1,0 +1,127 @@
+<div class="step-container">
+  <div class="step-header">
+    <span class="step-meta">STEP 03 OF 05 — WORKSPACE CONFIG</span>
+    <h1 class="step-page-title">Operational Workspace Setup</h1>
+    <p class="step-page-subtitle">Configure your tactical workspace preferences. These settings persist across sessions and define your operational environment.</p>
+  </div>
+
+  <div class="workspace-grid">
+
+    <!-- Configuration Panel -->
+    <div class="config-panel glass-panel">
+      <h2 class="section-title">WORKSPACE PREFERENCES</h2>
+
+      <div class="field-group">
+        <label class="field-label">WORKSPACE IDENTIFIER</label>
+        <div class="field-input-wrap">
+          <input class="field-input" type="text" [value]="workspaceName()" (input)="workspaceName.set($any($event.target).value)" placeholder="OPS_WORKSPACE_001">
+          <span class="material-symbols-outlined field-suffix-icon">terminal</span>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">OPERATIONAL TIMEZONE</label>
+        <div class="field-input-wrap">
+          <select class="field-select" [value]="timezone()" (change)="timezone.set($any($event.target).value)">
+            @for (tz of timezones; track tz) {
+              <option [value]="tz">{{ tz }}</option>
+            }
+          </select>
+          <span class="material-symbols-outlined field-suffix-icon">schedule</span>
+        </div>
+      </div>
+
+      <!-- Toggle Settings -->
+      <div class="toggle-section">
+        <h3 class="toggle-section-title">SYSTEM PREFERENCES</h3>
+
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="material-symbols-outlined toggle-icon">notifications_active</span>
+            <div>
+              <span class="toggle-title">Real-time Notifications</span>
+              <span class="toggle-desc">Receive operational alerts and system events</span>
+            </div>
+          </div>
+          <button class="toggle-switch" [class.toggle-switch-on]="notifications()" (click)="toggleNotifications()" type="button">
+            <span class="toggle-thumb"></span>
+          </button>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span class="material-symbols-outlined toggle-icon">dark_mode</span>
+            <div>
+              <span class="toggle-title">Tactical Dark Mode</span>
+              <span class="toggle-desc">Optimized for low-light operational environments</span>
+            </div>
+          </div>
+          <button class="toggle-switch" [class.toggle-switch-on]="darkMode()" (click)="toggleDarkMode()" type="button">
+            <span class="toggle-thumb"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Metrics Sidebar -->
+    <aside class="metrics-sidebar">
+
+      <div class="metric-card glass-panel">
+        <div class="metric-header">
+          <span class="material-symbols-outlined metric-icon">database</span>
+          <span class="metric-label">DATA ALLOCATION</span>
+        </div>
+        <div class="metric-value">2.4 TB</div>
+        <div class="metric-track">
+          <div class="metric-fill" style="width: 35%"></div>
+        </div>
+        <span class="metric-detail">35% of cluster quota</span>
+      </div>
+
+      <div class="metric-card glass-panel">
+        <div class="metric-header">
+          <span class="material-symbols-outlined metric-icon">groups</span>
+          <span class="metric-label">TEAM CAPACITY</span>
+        </div>
+        <div class="metric-value">12 / 50</div>
+        <div class="metric-track">
+          <div class="metric-fill" style="width: 24%"></div>
+        </div>
+        <span class="metric-detail">Active investigators</span>
+      </div>
+
+      <div class="metric-card glass-panel">
+        <div class="metric-header">
+          <span class="material-symbols-outlined metric-icon">memory</span>
+          <span class="metric-label">PROCESSING POWER</span>
+        </div>
+        <div class="metric-value">8 vCPU</div>
+        <div class="metric-track">
+          <div class="metric-fill" style="width: 60%"></div>
+        </div>
+        <span class="metric-detail">Allocated to workspace</span>
+      </div>
+
+      <div class="info-card glass-panel">
+        <div class="info-icon-box">
+          <span class="material-symbols-outlined">info</span>
+        </div>
+        <div>
+          <p class="info-title">Auto-provisioning Active</p>
+          <p class="info-desc">Resources will scale based on operational demand within your clearance level.</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="step-actions">
+    <a routerLink="/auth/onboarding/role" class="step-btn-secondary">
+      <span class="material-symbols-outlined">arrow_back</span>
+      Back
+    </a>
+    <button class="step-btn-primary" type="button" (click)="proceed()">
+      <span>Proceed to MFA</span>
+      <span class="material-symbols-outlined">arrow_forward</span>
+    </button>
+  </div>
+</div>

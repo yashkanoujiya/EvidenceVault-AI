@@ -1,0 +1,31 @@
+<h2 mat-dialog-title>Add Team Member</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" id="teamMemberForm">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>User ID</mat-label>
+      <input matInput formControlName="userId" placeholder="Enter user ID">
+      <mat-error *ngIf="userId?.hasError('required')">User ID is required</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Role</mat-label>
+      <mat-select formControlName="role">
+        <mat-option *ngFor="let role of roles; trackBy: trackByValue" [value]="role">
+          {{ role | titlecase }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onCancel()" [disabled]="isSubmitting">Cancel</button>
+  <button mat-raised-button color="primary"
+          type="submit"
+          form="teamMemberForm"
+          [disabled]="isSubmitting || form.invalid">
+    <mat-spinner diameter="18" *ngIf="isSubmitting"></mat-spinner>
+    <span *ngIf="!isSubmitting">Add Member</span>
+  </button>
+</mat-dialog-actions>

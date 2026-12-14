@@ -1,0 +1,91 @@
+// =============================================================================
+// Design Tokens — EvidenceVault AI Enterprise Forensic Theme
+// =============================================================================
+// Centralized source of truth for all visual properties.
+// All tokens use the --ev- namespace prefix as CSS custom properties on :root.
+
+:root {
+  // ---------------------------------------------------------------------------
+  // Background Colors (Forensic Intelligence OS palette)
+  // ---------------------------------------------------------------------------
+  --ev-bg-primary: #0b0f0e;       // surface-container-lowest
+  --ev-bg-secondary: #101414;     // surface / background
+  --ev-bg-tertiary: #181c1c;      // surface-container-low
+  --ev-bg-surface: #1c2020;       // surface-container
+  --ev-bg-elevated: #262b2a;      // surface-container-high
+
+  // ---------------------------------------------------------------------------
+  // Accent Colors (Forensic Teal palette)
+  // ---------------------------------------------------------------------------
+  --ev-accent-primary: #80d5cb;   // Primary teal
+  --ev-accent-secondary: #0f766e; // Primary container / Forensic Teal
+  --ev-accent-tertiary: #ffb598;  // Tertiary warm accent
+
+  // ---------------------------------------------------------------------------
+  // Text Colors
+  // ---------------------------------------------------------------------------
+  --ev-text-primary: #e0e3e1;     // on-surface / on-background
+  --ev-text-secondary: #bdc9c6;   // on-surface-variant
+  --ev-text-muted: #889391;       // outline
+  --ev-text-inverse: #003733;     // on-primary
+
+  // ---------------------------------------------------------------------------
+  // Status Colors
+  // ---------------------------------------------------------------------------
+  --ev-status-success: #80d5cb;   // primary (verified/success)
+  --ev-status-warning: #ffb598;   // tertiary (processing/warning)
+  --ev-status-error: #ffb4ab;     // error
+  --ev-status-info: #b4c5ff;      // secondary (info/tactical blue)
+
+  // ---------------------------------------------------------------------------
+  // Border Colors
+  // ---------------------------------------------------------------------------
+  --ev-border-subtle: rgba(62, 73, 71, 0.3);   // outline-variant based
+  --ev-border-default: rgba(62, 73, 71, 0.5);
+  --ev-border-strong: rgba(136, 147, 145, 0.3); // outline based
+
+
+  // ---------------------------------------------------------------------------
+  // Spacing Scale (4px base unit × numeric suffix)
+  // ---------------------------------------------------------------------------
+  --ev-space-1: 4px;    // 1 × 4px
+  --ev-space-2: 8px;    // 2 × 4px
+  --ev-space-3: 12px;   // 3 × 4px
+  --ev-space-4: 16px;   // 4 × 4px
+  --ev-space-5: 20px;   // 5 × 4px
+  --ev-space-6: 24px;   // 6 × 4px
+  --ev-space-8: 32px;   // 8 × 4px
+  --ev-space-10: 40px;  // 10 × 4px
+  --ev-space-12: 48px;  // 12 × 4px
+  --ev-space-16: 64px;  // 16 × 4px
+
+  // ---------------------------------------------------------------------------
+  // Border Radius
+  // ---------------------------------------------------------------------------
+  --ev-radius-sm: 4px;
+  --ev-radius-md: 8px;
+  --ev-radius-lg: 12px;
+  --ev-radius-xl: 16px;
+  --ev-radius-full: 9999px;
+
+  // ---------------------------------------------------------------------------
+  // Elevation (box-shadow with increasing spread)
+  // ---------------------------------------------------------------------------
+  --ev-elevation-1: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
+  --ev-elevation-2: 0 4px 6px rgba(0, 0, 0, 0.3), 0 2px 4px rgba(0, 0, 0, 0.2);
+  --ev-elevation-3: 0 10px 15px rgba(0, 0, 0, 0.3), 0 4px 6px rgba(0, 0, 0, 0.2);
+  --ev-elevation-4: 0 20px 25px rgba(0, 0, 0, 0.3), 0 8px 10px rgba(0, 0, 0, 0.2);
+
+  // ---------------------------------------------------------------------------
+  // Animation Durations
+  // ---------------------------------------------------------------------------
+  --ev-duration-fast: 150ms;
+  --ev-duration-normal: 250ms;
+  --ev-duration-slow: 400ms;
+
+  // ---------------------------------------------------------------------------
+  // Easing Functions
+  // ---------------------------------------------------------------------------
+  --ev-easing-default: cubic-bezier(0.4, 0, 0.2, 1);
+  --ev-easing-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}

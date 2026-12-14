@@ -1,0 +1,97 @@
+<!-- Status Cluster: three interactive indicators with tooltips and popovers -->
+<!-- Handles document-level click for outside-click dismissal -->
+<div
+  class="status-cluster"
+  [class.compact]="isMobile()"
+  role="group"
+  aria-label="Session status"
+  (document:click)="onOutsideClick($event)"
+  (document:keydown)="onDocumentKeydown($event)"
+>
+  <!-- Clearance Indicator -->
+  <div class="status-cluster-item">
+    <button
+      #indicatorBtn
+      type="button"
+      class="status-cluster-btn"
+      [class.is-active]="openPopoverFor() === 'clearance'"
+      [matTooltip]="clearanceTooltip()"
+      [matTooltipShowDelay]="500"
+      [attr.aria-label]="clearanceLabel()"
+      [attr.aria-expanded]="openPopoverFor() === 'clearance'"
+      (click)="togglePopover('clearance', $event)"
+      (keydown)="onKeydown('clearance', $event)"
+    >
+      <span class="material-symbols-outlined status-cluster-icon" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+      <span class="status-cluster-label">{{ clearanceLabel() }}</span>
+    </button>
+
+    @if (openPopoverFor() === 'clearance') {
+      <div
+        class="status-popover-content"
+        role="dialog"
+        [attr.aria-label]="popoverAriaLabels['clearance']"
+      >
+        <div class="status-popover-body-text">{{ clearancePopoverBody() }}</div>
+      </div>
+    }
+  </div>
+
+  <!-- Active Node Indicator -->
+  <div class="status-cluster-item">
+    <button
+      #indicatorBtn
+      type="button"
+      class="status-cluster-btn"
+      [class.is-active]="openPopoverFor() === 'node'"
+      [matTooltip]="activeNodeTooltip()"
+      [matTooltipShowDelay]="500"
+      [attr.aria-label]="activeNodeLabel()"
+      [attr.aria-expanded]="openPopoverFor() === 'node'"
+      (click)="togglePopover('node', $event)"
+      (keydown)="onKeydown('node', $event)"
+    >
+      <span class="material-symbols-outlined status-cluster-icon">dns</span>
+      <span class="status-cluster-label">{{ activeNodeLabel() }}</span>
+    </button>
+
+    @if (openPopoverFor() === 'node') {
+      <div
+        class="status-popover-content"
+        role="dialog"
+        [attr.aria-label]="popoverAriaLabels['node']"
+      >
+        <div class="status-popover-body-text">{{ activeNodePopoverBody() }}</div>
+      </div>
+    }
+  </div>
+
+  <!-- Encryption Indicator -->
+  <div class="status-cluster-item">
+    <button
+      #indicatorBtn
+      type="button"
+      class="status-cluster-btn"
+      [class.is-active]="openPopoverFor() === 'encryption'"
+      [matTooltip]="encryptionTooltip()"
+      [matTooltipShowDelay]="500"
+      [attr.aria-label]="encryptionLabel()"
+      [attr.aria-expanded]="openPopoverFor() === 'encryption'"
+      (click)="togglePopover('encryption', $event)"
+      (keydown)="onKeydown('encryption', $event)"
+    >
+      <span class="material-symbols-outlined status-cluster-icon">lock</span>
+      <span class="status-cluster-label">{{ encryptionLabel() }}</span>
+    </button>
+
+    @if (openPopoverFor() === 'encryption') {
+      <div
+        class="status-popover-content"
+        role="dialog"
+        [attr.aria-label]="popoverAriaLabels['encryption']"
+      >
+        <div class="status-popover-body-text">{{ encryptionPopoverBody() }}</div>
+      </div>
+    }
+  </div>
+</div>

@@ -1,0 +1,167 @@
+<!-- Sidebar Navigation -->
+<aside
+  class="app-sidebar"
+  [class.sidebar-collapsed]="!sidenavOpened()"
+  [class.sidebar-expanded]="sidenavOpened()"
+  [class.sidebar-mobile-open]="isMobile() && sidenavOpened()">
+
+  <!-- Sidebar Header / Branding -->
+  <div class="sidebar-header">
+    <a class="sidebar-brand-link" routerLink="/dashboard" aria-label="EvidenceVault AI - Go to dashboard">
+      <img src="logo-mark.png"
+           alt=""
+           aria-hidden="true"
+           class="sidebar-logo-mark-inline" />
+      <div class="sidebar-brand-text">
+        <span class="sidebar-brand-name">EvidenceVault AI</span>
+        <span class="sidebar-version">FORENSIC OS v4.2</span>
+      </div>
+    </a>
+  </div>
+
+  <!-- Navigation Links -->
+  <nav class="sidebar-nav">
+    <!-- Operations Section -->
+    <div class="nav-section-header">
+      <span class="nav-section-label">OPERATIONS</span>
+    </div>
+
+    @for (item of visibleNavItems(); track item.route) {
+      @if (item.route === '/reports') {
+        <div class="nav-section-divider"></div>
+        <div class="nav-section-header">
+          <span class="nav-section-label">INTELLIGENCE</span>
+        </div>
+      }
+
+      <a class="nav-item"
+         [routerLink]="item.route"
+         routerLinkActive="nav-item-active"
+         [routerLinkActiveOptions]="{ exact: false }"
+         (click)="isMobile() && toggleSidenav()">
+        <span class="material-symbols-outlined nav-icon">{{ item.icon }}</span>
+        <span class="nav-label">{{ item.label }}</span>
+      </a>
+    }
+  </nav>
+
+  <!-- Sidebar Footer / User Info -->
+  <div class="sidebar-footer">
+    @if (currentUser()) {
+      <div class="sidebar-user">
+        <div class="sidebar-user-avatar">{{ getUserDisplayName().charAt(0) }}</div>
+        <div class="sidebar-user-info">
+          <p class="sidebar-user-name">{{ getUserDisplayName() }}</p>
+          <p class="sidebar-user-role">CLEARANCE: {{ getUserRoleLabel() | uppercase }}</p>
+        </div>
+      </div>
+    }
+  </div>
+</aside>
+
+<!-- Mobile Overlay -->
+@if (isMobile() && sidenavOpened()) {
+  <div class="sidebar-overlay" (click)="toggleSidenav()"></div>
+}
+
+<!-- Main Content Area -->
+<main class="app-main" [class.main-sidebar-expanded]="sidenavOpened() && !isMobile()" [class.main-sidebar-collapsed]="!sidenavOpened() || isMobile()">
+
+  <!-- Top Header Bar -->
+  <header class="app-header">
+    <div class="header-left">
+      <button class="header-menu-btn" (click)="toggleSidenav()" aria-label="Toggle navigation menu">
+        <span class="material-symbols-outlined">menu</span>
+      </button>
+
+      <!-- Search trigger button — opens the global search overlay -->
+      <app-header-search-bar
+        [modifierLabel]="modifierLabel()"
+        [disabled]="!currentUser()"
+        (open)="openSearch()"
+      ></app-header-search-bar>
+    </div>
+
+    <div class="header-right">
+      <!-- Status cluster: clearance, active node, encryption (interactive popovers) -->
+      <app-status-cluster></app-status-cluster>
+
+      <div class="header-divider"></div>
+
+      <!-- Notifications: real bell + interactive panel -->
+      <div class="notification-bell-wrapper">
+        <app-notification-bell
+          [panelOpen]="notificationOpen()"
+          (toggle)="toggleNotificationPanel()"
+        ></app-notification-bell>
+
+        @if (notificationOpen()) {
+          <app-notification-panel
+            (close)="closeNotificationPanel()"
+          ></app-notification-panel>
+        }
+      </div>
+
+      <div class="header-divider"></div>
+
+      <!-- User Menu -->
+      @if (currentUser()) {
+        <button class="header-user-btn" [matMenuTriggerFor]="userMenu">
+          <div class="header-user-avatar">{{ getUserDisplayName().charAt(0) }}</div>
+          <div class="header-user-meta">
+            <span class="header-session-label">SESSION: ENCRYPTED</span>
+            <span class="header-node-label">NODE: 104.22.1</span>
+          </div>
+          <span class="material-symbols-outlined header-dropdown-icon">expand_more</span>
+        </button>
+        <mat-menu #userMenu="matMenu">
+          <button mat-menu-item disabled>
+            <mat-icon>email</mat-icon>
+            <span>{{ currentUser()?.email }}</span>
+          </button>
+          <button mat-menu-item disabled>
+            <mat-icon>badge</mat-icon>
+            <span>Role: {{ getUserRoleLabel() }}</span>
+          </button>
+          <mat-divider></mat-divider>
+          <button mat-menu-item routerLink="/profile">
+            <mat-icon>manage_accounts</mat-icon>
+            <span>Operative Profile</span>
+          </button>
+          <button mat-menu-item (click)="logout()">
+            <mat-icon>logout</mat-icon>
+            <span>Logout</span>
+          </button>
+        </mat-menu>
+      }
+    </div>
+  </header>
+
+  <!-- Route loading indicator -->
+  @if (routeLoading()) {
+    <mat-progress-bar mode="indeterminate" class="route-loading-bar"></mat-progress-bar>
+  }
+
+  <!-- Page Content -->
+  <div class="app-content">
+    <router-outlet></router-outlet>
+  </div>
+
+  <!-- Status Bar Footer -->
+  <footer class="app-status-bar" aria-hidden="true">
+    <div class="status-bar-left">
+      <span class="status-bar-text">© 2024 Intelligence Systems</span>
+      <div class="status-bar-divider"></div>
+      <div class="status-bar-sync">
+        <span class="status-bar-dot"></span>
+        <span class="status-bar-sync-text">Blockchain Sync: Active</span>
+      </div>
+    </div>
+    <div class="status-bar-right">
+      <span class="status-bar-text">Node: 104.22.1</span>
+      <div class="status-bar-divider"></div>
+      <span class="status-bar-text">Session: Encrypted</span>
+    </div>
+  </footer>
+
+</main>

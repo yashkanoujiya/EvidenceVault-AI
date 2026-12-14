@@ -1,0 +1,412 @@
+// =============================================================================
+// Evidence Upload — Forensic Intake Pipeline
+// =============================================================================
+
+@use '../../../../styles/mixins' as *;
+
+.upload-container {
+  padding: 16px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+// =============================================================================
+// Header
+// =============================================================================
+
+.upload-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.upload-header-icon {
+  font-size: 28px;
+  color: var(--ev-accent-primary, #80d5cb);
+}
+
+.upload-title {
+  font-family: 'Inter', sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--ev-text-primary, #e0e3e1);
+  margin: 0;
+}
+
+.upload-subtitle {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--ev-text-muted, #889391);
+  margin: 2px 0 0;
+}
+
+// =============================================================================
+// Upload Panel
+// =============================================================================
+
+.upload-panel {
+  background: rgba(17, 24, 39, 0.6);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(136, 147, 145, 0.2);
+  border-radius: 8px;
+  padding: 24px;
+
+  @supports not (backdrop-filter: blur(20px)) {
+    background: rgba(17, 24, 39, 0.95);
+  }
+}
+
+// =============================================================================
+// Field Section
+// =============================================================================
+
+.field-section {
+  margin-bottom: 20px;
+}
+
+.field-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ev-text-muted, #889391);
+  margin-bottom: 8px;
+}
+
+.field-label-icon {
+  font-size: 16px;
+  color: var(--ev-accent-primary, #80d5cb);
+}
+
+.full-width {
+  width: 100%;
+}
+
+// =============================================================================
+// Drop Zone
+// =============================================================================
+
+.drop-zone {
+  border: 2px dashed rgba(62, 73, 71, 0.5);
+  border-radius: 8px;
+  padding: 40px 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: rgba(11, 15, 14, 0.3);
+  margin-bottom: 20px;
+
+  &:hover {
+    border-color: rgba(128, 213, 203, 0.3);
+    background: rgba(128, 213, 203, 0.02);
+  }
+
+  &.drag-over {
+    border-color: var(--ev-accent-primary, #80d5cb);
+    background: rgba(128, 213, 203, 0.05);
+    box-shadow: inset 0 0 20px rgba(128, 213, 203, 0.1);
+  }
+
+  &.has-file {
+    border-color: rgba(128, 213, 203, 0.3);
+    border-style: solid;
+    padding: 20px 24px;
+  }
+
+  &.has-error {
+    border-color: rgba(255, 180, 171, 0.4);
+    background: rgba(255, 180, 171, 0.03);
+  }
+}
+
+.drop-zone-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.drop-zone-icon-ring {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 2px solid rgba(128, 213, 203, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
+.drop-zone-icon {
+  font-size: 32px;
+  color: var(--ev-accent-primary, #80d5cb);
+}
+
+.drop-text {
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ev-text-primary, #e0e3e1);
+  margin: 0;
+}
+
+.drop-subtext {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--ev-text-muted, #889391);
+  margin: 0;
+}
+
+.browse-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: transparent;
+  border: 1px solid rgba(128, 213, 203, 0.3);
+  border-radius: 6px;
+  color: var(--ev-accent-primary, #80d5cb);
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: rgba(128, 213, 203, 0.1);
+    border-color: rgba(128, 213, 203, 0.5);
+  }
+
+  .material-symbols-outlined { font-size: 16px; }
+}
+
+.file-hint {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--ev-text-muted, #889391);
+  margin: 8px 0 0;
+}
+
+// =============================================================================
+// File Selected State
+// =============================================================================
+
+.file-selected {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.file-selected-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  background: rgba(128, 213, 203, 0.1);
+  border: 1px solid rgba(128, 213, 203, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  .material-symbols-outlined {
+    font-size: 20px;
+    color: var(--ev-accent-primary, #80d5cb);
+  }
+}
+
+.file-selected-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.file-selected-name {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ev-text-primary, #e0e3e1);
+}
+
+.file-selected-size {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--ev-text-muted, #889391);
+}
+
+.file-remove-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: rgba(255, 180, 171, 0.1);
+  border: 1px solid rgba(255, 180, 171, 0.2);
+  border-radius: 6px;
+  color: var(--ev-status-error, #ffb4ab);
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: rgba(255, 180, 171, 0.2);
+  }
+
+  .material-symbols-outlined { font-size: 18px; }
+}
+
+// =============================================================================
+// Validation Error
+// =============================================================================
+
+.validation-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.error-icon {
+  font-size: 32px;
+  color: var(--ev-status-error, #ffb4ab);
+}
+
+.error-text {
+  font-size: 13px;
+  color: var(--ev-status-error, #ffb4ab);
+  margin: 0;
+  text-align: center;
+}
+
+.retry-btn {
+  padding: 6px 14px;
+  background: transparent;
+  border: 1px solid rgba(255, 180, 171, 0.3);
+  border-radius: 6px;
+  color: var(--ev-status-error, #ffb4ab);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: rgba(255, 180, 171, 0.1);
+  }
+}
+
+// =============================================================================
+// Progress Section
+// =============================================================================
+
+.progress-section {
+  margin-bottom: 20px;
+  padding: 16px;
+  background: rgba(11, 15, 14, 0.4);
+  border: 1px solid rgba(62, 73, 71, 0.3);
+  border-radius: 8px;
+}
+
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.progress-label {
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ev-accent-primary, #80d5cb);
+}
+
+.progress-percent {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ev-accent-primary, #80d5cb);
+}
+
+.progress-stages {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+.stage {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--ev-text-muted, #889391);
+  opacity: 0.5;
+  transition: all 0.3s ease;
+
+  &.stage-active {
+    opacity: 1;
+    color: var(--ev-accent-primary, #80d5cb);
+  }
+}
+
+// =============================================================================
+// Upload Error
+// =============================================================================
+
+.upload-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: rgba(255, 180, 171, 0.05);
+  border: 1px solid rgba(255, 180, 171, 0.3);
+  border-radius: 6px;
+  margin-bottom: 20px;
+  color: var(--ev-status-error, #ffb4ab);
+  font-size: 13px;
+
+  .material-symbols-outlined { font-size: 20px; }
+}
+
+// =============================================================================
+// Upload Actions
+// =============================================================================
+
+.upload-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.upload-submit-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  background: var(--ev-accent-primary, #80d5cb);
+  color: var(--ev-text-inverse, #003733);
+  border: none;
+  border-radius: 6px;
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 0 15px rgba(128, 213, 203, 0.3);
+
+  &:hover:not(:disabled) {
+    box-shadow: 0 0 25px rgba(128, 213, 203, 0.5);
+    transform: translateY(-1px);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  .material-symbols-outlined { font-size: 18px; }
+}

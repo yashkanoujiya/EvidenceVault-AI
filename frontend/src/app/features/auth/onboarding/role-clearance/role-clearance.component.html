@@ -1,0 +1,128 @@
+<div class="step-container">
+  <div class="step-header">
+    <span class="step-meta">STEP 02 OF 05 — ROLE ASSIGNMENT</span>
+    <h1 class="step-page-title">Role &amp; Clearance Assignment</h1>
+    <p class="step-page-subtitle">Establish your tactical identity and authorization parameters within the SENTINEL network. This configuration determines your data access depth and operational tooling.</p>
+  </div>
+
+  <div class="role-grid">
+
+    <!-- Left: Role cards + specializations -->
+    <div class="role-left">
+      <h2 class="section-title">OPERATIONAL ROLES</h2>
+      <div class="role-cards-grid">
+        @for (role of roles; track role.id) {
+          <button class="role-card glass-panel"
+                  [class.role-card-active]="isRoleSelected(role.id)"
+                  (click)="selectRole(role.id)"
+                  type="button">
+            @if (isRoleSelected(role.id)) {
+              <div class="role-scan-line"></div>
+            }
+            <div class="role-card-header">
+              <div class="role-icon-box">
+                <span class="material-symbols-outlined">{{ role.icon }}</span>
+              </div>
+              <span class="role-code">CODE: {{ role.code }}</span>
+            </div>
+            <h3 class="role-title">{{ role.title }}</h3>
+            <p class="role-desc">{{ role.description }}</p>
+            <div class="role-tags">
+              @for (tag of role.tags; track tag) {
+                <span class="role-tag">{{ tag }}</span>
+              }
+            </div>
+          </button>
+        }
+      </div>
+
+      <!-- Specializations -->
+      <div class="spec-panel glass-panel">
+        <h3 class="spec-label">TACTICAL SPECIALIZATIONS</h3>
+        <div class="spec-chips">
+          @for (spec of specializations; track spec.id) {
+            <button class="spec-chip"
+                    [class.spec-chip-active]="isSpecSelected(spec.id)"
+                    (click)="toggleSpecialization(spec.id)"
+                    type="button">
+              <span class="material-symbols-outlined">{{ spec.icon }}</span>
+              <span>{{ spec.label }}</span>
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Authorization gauge + region -->
+    <div class="role-right">
+
+      <!-- Auth Gauge -->
+      <div class="auth-gauge-panel glass-panel">
+        <h3 class="auth-gauge-label">AUTHORIZATION DEPTH</h3>
+        <div class="gauge-wrap">
+          <svg class="gauge-svg" viewBox="0 0 192 192">
+            <circle class="gauge-track" cx="96" cy="96" r="80" fill="transparent" stroke-width="8"/>
+            <circle class="gauge-fill" cx="96" cy="96" r="80" fill="transparent" stroke-width="8" stroke-linecap="round"/>
+          </svg>
+          <div class="gauge-center">
+            <span class="gauge-value">75%</span>
+            <span class="gauge-meta">LEVEL_04 CLEARANCE</span>
+          </div>
+        </div>
+
+        <div class="auth-perms">
+          <div class="perm-row">
+            <span>Encrypted Vault Access</span>
+            <span class="material-symbols-outlined perm-icon-allow">check_circle</span>
+          </div>
+          <div class="perm-row">
+            <span>Kernel-Level Telemetry</span>
+            <span class="material-symbols-outlined perm-icon-allow">check_circle</span>
+          </div>
+          <div class="perm-row">
+            <span>Global Wipe Capability</span>
+            <span class="material-symbols-outlined perm-icon-deny">lock</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Region -->
+      <div class="region-panel glass-panel">
+        <h3 class="region-label">REGIONAL ACCESS SERVER</h3>
+        <div class="region-select-wrap">
+          <select class="field-select" [value]="selectedRegion()" (change)="selectRegion($any($event.target).value)">
+            @for (r of regions; track r) {
+              <option [value]="r">{{ r }}</option>
+            }
+          </select>
+          <span class="material-symbols-outlined field-suffix-icon">expand_more</span>
+        </div>
+        <div class="region-status">
+          <div class="region-status-row">
+            <span class="region-status-dot"></span>
+            <span class="region-latency">LATENCY: 24ms</span>
+          </div>
+          <p class="region-desc">Optimal node connection. Data residency compliant with GDPR/CCPA protocols.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="step-actions">
+    <a routerLink="/auth/onboarding/identity" class="step-btn-secondary">
+      <span class="material-symbols-outlined">arrow_back</span>
+      Back
+    </a>
+    <div class="actions-right">
+      <button class="step-btn-secondary" type="button" (click)="resetDefaults()">
+        <span class="material-symbols-outlined">refresh</span>
+        Reset
+      </button>
+      <button class="step-btn-primary" type="button" (click)="proceed()">
+        <span>Confirm Parameters</span>
+        <span class="material-symbols-outlined">arrow_forward</span>
+      </button>
+    </div>
+  </div>
+</div>

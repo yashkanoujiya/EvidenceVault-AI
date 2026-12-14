@@ -1,0 +1,131 @@
+<div class="upload-container">
+
+  <!-- Upload Header -->
+  <div class="upload-header">
+    <span class="material-symbols-outlined upload-header-icon">upload_file</span>
+    <div class="upload-header-text">
+      <h1 class="upload-title">Forensic Evidence Intake</h1>
+      <p class="upload-subtitle">Secure ingestion pipeline — encrypted, hashed, blockchain-registered</p>
+    </div>
+  </div>
+
+  <!-- Upload Panel -->
+  <div class="upload-panel">
+
+    <!-- Investigation Selection -->
+    <div class="field-section">
+      <label class="field-label">
+        <span class="material-symbols-outlined field-label-icon">folder_managed</span>
+        INVESTIGATION
+      </label>
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-select [(ngModel)]="investigationId" placeholder="Select an investigation">
+          @for (inv of investigations; track inv._id) {
+            <mat-option [value]="inv._id">{{ inv.title }} ({{ inv.status }})</mat-option>
+          }
+        </mat-select>
+        <mat-hint>The investigation this evidence belongs to</mat-hint>
+      </mat-form-field>
+      @if (investigations.length === 0 && !isLoadingInvestigations) {
+        <p class="field-note">No investigations found. <a routerLink="/investigations">Create one first.</a></p>
+      }
+    </div>
+
+    <!-- Drag and Drop Zone -->
+    <div
+      class="drop-zone"
+      [class.drag-over]="isDragOver"
+      [class.has-file]="!!selectedFile"
+      [class.has-error]="!!validationError"
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave($event)"
+      (drop)="onDrop($event)"
+      role="button"
+      tabindex="0"
+      [attr.aria-label]="selectedFile ? 'File selected: ' + selectedFile.name : 'Drop zone for file upload'"
+      (keydown.enter)="fileInput.click()"
+      (keydown.space)="fileInput.click()">
+
+      @if (!selectedFile && !validationError) {
+        <div class="drop-zone-content">
+          <div class="drop-zone-icon-ring">
+            <span class="material-symbols-outlined drop-zone-icon">cloud_upload</span>
+          </div>
+          <p class="drop-text">Drag and drop evidence file here</p>
+          <p class="drop-subtext">or</p>
+          <button class="browse-btn" (click)="fileInput.click()" type="button">
+            <span class="material-symbols-outlined">attach_file</span>
+            Browse Files
+          </button>
+          <p class="file-hint">Max: {{ MAX_FILE_SIZE_MB }} MB — Accepted: images, PDF, video, audio, text, email</p>
+        </div>
+      }
+
+      @if (selectedFile) {
+        <div class="file-selected">
+          <div class="file-selected-icon">
+            <span class="material-symbols-outlined">description</span>
+          </div>
+          <div class="file-selected-info">
+            <span class="file-selected-name">{{ selectedFile.name }}</span>
+            <span class="file-selected-size">{{ formatFileSize(selectedFile.size) }}</span>
+          </div>
+          <button class="file-remove-btn" (click)="removeFile()" aria-label="Remove file">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+      }
+
+      @if (validationError) {
+        <div class="validation-error">
+          <span class="material-symbols-outlined error-icon">error</span>
+          <p class="error-text">{{ validationError }}</p>
+          <button class="retry-btn" (click)="removeFile()" type="button">Try Again</button>
+        </div>
+      }
+
+      <input
+        #fileInput
+        type="file"
+        hidden
+        (change)="onFileSelected($event)"
+        aria-hidden="true">
+    </div>
+
+    <!-- Upload Progress -->
+    @if (uploadProgress.state === 'in_progress') {
+      <div class="progress-section">
+        <div class="progress-header">
+          <span class="progress-label">UPLOADING & ENCRYPTING</span>
+          <span class="progress-percent">{{ uploadProgress.progress }}%</span>
+        </div>
+        <mat-progress-bar mode="determinate" [value]="uploadProgress.progress"></mat-progress-bar>
+        <div class="progress-stages">
+          <span class="stage" [class.stage-active]="uploadProgress.progress < 30">Encrypting</span>
+          <span class="stage" [class.stage-active]="uploadProgress.progress >= 30 && uploadProgress.progress < 60">Hashing</span>
+          <span class="stage" [class.stage-active]="uploadProgress.progress >= 60 && uploadProgress.progress < 90">Storing</span>
+          <span class="stage" [class.stage-active]="uploadProgress.progress >= 90">Registering</span>
+        </div>
+      </div>
+    }
+
+    @if (uploadProgress.state === 'error') {
+      <div class="upload-error">
+        <span class="material-symbols-outlined">error</span>
+        <span>{{ uploadProgress.error }}</span>
+      </div>
+    }
+
+    <!-- Upload Action -->
+    <div class="upload-actions">
+      <button
+        class="upload-submit-btn"
+        (click)="upload()"
+        [disabled]="!canUpload">
+        <span class="material-symbols-outlined">rocket_launch</span>
+        <span>Initiate Secure Upload</span>
+      </button>
+    </div>
+
+  </div>
+</div>

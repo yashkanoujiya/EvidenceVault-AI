@@ -1,0 +1,39 @@
+<div class="forensic-summary-container" *ngIf="summaryText">
+
+  <!-- Panel Header -->
+  <div class="panel-header">
+    <span class="material-symbols-outlined panel-icon">summarize</span>
+    <h3 class="panel-title">Forensic Intelligence Summary</h3>
+
+    <!-- Provider Badge & Timestamp -->
+    <div class="summary-meta" *ngIf="summaryMetadata">
+      <span class="provider-badge" [ngClass]="'provider-' + summaryMetadata.provider"
+            [matTooltip]="summaryMetadata.model ? 'Model: ' + summaryMetadata.model : 'Template-based generation'">
+        <span class="material-symbols-outlined provider-icon">{{ providerIcon }}</span>
+        {{ providerLabel }}
+      </span>
+      <span class="timestamp-badge" *ngIf="formattedTimestamp"
+            [matTooltip]="'Generated: ' + formattedTimestamp">
+        <span class="material-symbols-outlined">schedule</span>
+        {{ formattedTimestamp }}
+      </span>
+    </div>
+  </div>
+
+  <!-- Sectioned Rendering (Groq AI output with section markers) -->
+  <div class="sections-container" *ngIf="!isPlainText">
+    <div class="summary-section" *ngFor="let section of sections; trackBy: trackByIndex">
+      <div class="section-header">
+        <span class="material-symbols-outlined section-icon">{{ getSectionIcon(section.title) }}</span>
+        <h4 class="section-title">{{ section.title }}</h4>
+      </div>
+      <div class="section-content">{{ section.content }}</div>
+    </div>
+  </div>
+
+  <!-- Plain Text Fallback (Template provider or missing section markers) -->
+  <div class="plain-text-container" *ngIf="isPlainText">
+    <p class="plain-text-content">{{ summaryText }}</p>
+  </div>
+
+</div>

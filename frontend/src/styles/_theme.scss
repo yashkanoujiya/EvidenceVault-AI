@@ -1,0 +1,526 @@
+// =============================================================================
+// Angular Material Theme Override — EvidenceVault AI Enterprise Forensic Theme
+// =============================================================================
+// Custom dark theme using the M3 theming API (Angular Material 21+).
+// Applies navy primary, cyan/teal accent (tertiary), and red warn (error)
+// palettes with compact density and Inter/JetBrains Mono typography.
+//
+// Requirements: 2.1, 2.2, 2.3, 2.4, 2.6
+
+@use '@angular/material' as mat;
+
+// =============================================================================
+// Custom Palette Definitions
+// =============================================================================
+// M3 palettes use a tonal scale (0–100) plus secondary, neutral,
+// neutral-variant, and error sub-maps.
+
+// Navy Primary Palette — hue 50 mapped to --ev-bg-tertiary (#1a2332)
+$ev-navy-palette: (
+  0: #000000,
+  10: #0a0e1a,
+  20: #0d1320,
+  25: #111827,
+  30: #151d2b,
+  35: #182030,
+  40: #1a2332,
+  50: #1a2332,
+  60: #243044,
+  70: #2d3f56,
+  80: #3b5068,
+  90: #5a7a9b,
+  95: #8badc8,
+  98: #c5d8e8,
+  99: #e8f0f6,
+  100: #ffffff,
+  secondary: (
+    0: #000000,
+    10: #0f1720,
+    20: #1a2535,
+    25: #213040,
+    30: #283b4b,
+    35: #304656,
+    40: #385262,
+    50: #506b7b,
+    60: #698595,
+    70: #839fb0,
+    80: #9dbacb,
+    90: #b9d5e7,
+    95: #d4ecf8,
+    98: #e8f5fc,
+    99: #f4fafd,
+    100: #ffffff,
+  ),
+  neutral: (
+    0: #000000,
+    4: #060a12,
+    6: #0a0e1a,
+    10: #111827,
+    12: #141c2b,
+    17: #1a2332,
+    20: #1e293b,
+    22: #212d3f,
+    24: #243044,
+    25: #263348,
+    30: #2d3f56,
+    35: #354a62,
+    40: #3d566e,
+    50: #506b7b,
+    60: #6b8494,
+    70: #879dac,
+    80: #a3b7c5,
+    87: #b9cdd9,
+    90: #c5d8e4,
+    92: #cddfe9,
+    94: #d5e5ee,
+    95: #d9e9f2,
+    96: #ddedf5,
+    98: #e8f4fa,
+    99: #f4fafd,
+    100: #ffffff,
+  ),
+  neutral-variant: (
+    0: #000000,
+    10: #131a24,
+    20: #1e2a38,
+    25: #253242,
+    30: #2d3d4e,
+    35: #36485a,
+    40: #3f5466,
+    50: #526d80,
+    60: #6b879a,
+    70: #86a1b4,
+    80: #a1bbce,
+    90: #bdd6e8,
+    95: #d6ecf8,
+    98: #ecf6fc,
+    99: #f6fbfe,
+    100: #ffffff,
+  ),
+  error: (
+    0: #000000,
+    10: #410002,
+    20: #690005,
+    25: #7e0007,
+    30: #93000a,
+    35: #a80710,
+    40: #ba1a1a,
+    50: #ef4444,
+    60: #ff5449,
+    70: #ff897d,
+    80: #ffb4ab,
+    90: #ffdad6,
+    95: #ffedea,
+    98: #fff8f7,
+    99: #fffbff,
+    100: #ffffff,
+  ),
+);
+
+// Cyan/Teal Tertiary Palette — hue 50 mapped to --ev-accent-primary (#06b6d4)
+$ev-cyan-palette: (
+  0: #000000,
+  10: #002f38,
+  20: #004d5a,
+  25: #005c6b,
+  30: #006b7c,
+  35: #007a8e,
+  40: #008a9f,
+  50: #06b6d4,
+  60: #22d3ee,
+  70: #67e8f9,
+  80: #a5f3fc,
+  90: #cffafe,
+  95: #e8fdff,
+  98: #f4feff,
+  99: #fafffe,
+  100: #ffffff,
+  secondary: (
+    0: #000000,
+    10: #051f1f,
+    20: #1b3534,
+    25: #27403f,
+    30: #324b4b,
+    35: #3e5757,
+    40: #4a6363,
+    50: #627c7b,
+    60: #7b9695,
+    70: #95b0b0,
+    80: #b0cccb,
+    90: #cce8e7,
+    95: #daf6f5,
+    98: #e3fffe,
+    99: #f1fffe,
+    100: #ffffff,
+  ),
+  neutral: (
+    0: #000000,
+    4: #060a12,
+    6: #0a0e1a,
+    10: #111827,
+    12: #141c2b,
+    17: #1a2332,
+    20: #1e293b,
+    22: #212d3f,
+    24: #243044,
+    25: #263348,
+    30: #2d3f56,
+    35: #354a62,
+    40: #3d566e,
+    50: #506b7b,
+    60: #6b8494,
+    70: #879dac,
+    80: #a3b7c5,
+    87: #b9cdd9,
+    90: #c5d8e4,
+    92: #cddfe9,
+    94: #d5e5ee,
+    95: #d9e9f2,
+    96: #ddedf5,
+    98: #e8f4fa,
+    99: #f4fafd,
+    100: #ffffff,
+  ),
+  neutral-variant: (
+    0: #000000,
+    10: #131a24,
+    20: #1e2a38,
+    25: #253242,
+    30: #2d3d4e,
+    35: #36485a,
+    40: #3f5466,
+    50: #526d80,
+    60: #6b879a,
+    70: #86a1b4,
+    80: #a1bbce,
+    90: #bdd6e8,
+    95: #d6ecf8,
+    98: #ecf6fc,
+    99: #f6fbfe,
+    100: #ffffff,
+  ),
+  error: (
+    0: #000000,
+    10: #410002,
+    20: #690005,
+    25: #7e0007,
+    30: #93000a,
+    35: #a80710,
+    40: #ba1a1a,
+    50: #ef4444,
+    60: #ff5449,
+    70: #ff897d,
+    80: #ffb4ab,
+    90: #ffdad6,
+    95: #ffedea,
+    98: #fff8f7,
+    99: #fffbff,
+    100: #ffffff,
+  ),
+);
+
+// =============================================================================
+// Theme Definition
+// =============================================================================
+
+$ev-theme: mat.define-theme((
+  color: (
+    theme-type: dark,
+    primary: $ev-cyan-palette,
+    tertiary: $ev-navy-palette,
+  ),
+  typography: (
+    plain-family: ('Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif),
+    brand-family: ('Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif),
+    bold-weight: 700,
+    medium-weight: 500,
+    regular-weight: 400,
+  ),
+  density: (
+    scale: -1,
+  ),
+));
+
+// =============================================================================
+// Global Theme Application
+// =============================================================================
+
+html {
+  @include mat.all-component-themes($ev-theme);
+}
+
+// =============================================================================
+// Material Component Surface Overrides
+// =============================================================================
+// Override Material component backgrounds with dark design tokens to ensure
+// the enterprise forensic aesthetic is applied consistently.
+
+// Cards
+.mat-mdc-card {
+  --mdc-elevated-card-container-color: var(--ev-bg-surface, #1c2020);
+  --mdc-outlined-card-container-color: var(--ev-bg-surface, #1c2020);
+  --mat-card-subtitle-text-color: var(--ev-text-secondary, #bdc9c6);
+}
+
+// Dialogs
+.mat-mdc-dialog-container {
+  --mdc-dialog-container-color: var(--ev-bg-elevated, #262b2a);
+  --mdc-dialog-subhead-color: var(--ev-text-primary, #e0e3e1);
+  --mdc-dialog-supporting-text-color: var(--ev-text-secondary, #bdc9c6);
+}
+
+// Menus
+.mat-mdc-menu-panel {
+  --mat-menu-container-color: var(--ev-bg-elevated, #262b2a);
+  --mat-menu-item-label-text-color: var(--ev-text-primary, #e0e3e1);
+}
+
+// Tables
+.mat-mdc-table {
+  --mat-table-background-color: var(--ev-bg-surface, #1c2020);
+  --mat-table-header-headline-color: var(--ev-text-primary, #e0e3e1);
+  --mat-table-row-item-label-text-color: var(--ev-text-secondary, #bdc9c6);
+  --mat-table-row-item-outline-color: var(--ev-border-subtle, rgba(62, 73, 71, 0.3));
+}
+
+// Toolbars
+.mat-toolbar {
+  --mat-toolbar-container-background-color: var(--ev-bg-secondary, #101414);
+  --mat-toolbar-container-text-color: var(--ev-text-primary, #e0e3e1);
+}
+
+// Sidenavs
+.mat-sidenav {
+  --mat-sidenav-container-background-color: var(--ev-bg-secondary, #101414);
+  --mat-sidenav-container-text-color: var(--ev-text-primary, #e0e3e1);
+  --mat-sidenav-container-divider-color: var(--ev-border-subtle, rgba(62, 73, 71, 0.3));
+}
+
+.mat-sidenav-container {
+  --mat-sidenav-content-background-color: var(--ev-bg-primary, #0b0f0e);
+  --mat-sidenav-content-text-color: var(--ev-text-primary, #e0e3e1);
+  --mat-sidenav-scrim-color: rgba(0, 0, 0, 0.6);
+}
+
+// Form Fields — Comprehensive Fixes
+.mat-mdc-form-field {
+  --mdc-filled-text-field-container-color: var(--ev-bg-tertiary, #181c1c);
+  --mdc-outlined-text-field-outline-color: var(--ev-border-default, rgba(62, 73, 71, 0.5));
+  --mdc-filled-text-field-label-text-color: var(--ev-text-secondary, #bdc9c6);
+  --mdc-outlined-text-field-label-text-color: var(--ev-text-secondary, #bdc9c6);
+  --mdc-filled-text-field-input-text-color: var(--ev-text-primary, #e0e3e1);
+  --mdc-outlined-text-field-input-text-color: var(--ev-text-primary, #e0e3e1);
+  --mdc-filled-text-field-focus-label-text-color: var(--ev-accent-primary, #80d5cb);
+  --mdc-outlined-text-field-focus-outline-color: var(--ev-accent-primary, #80d5cb);
+  --mdc-outlined-text-field-focus-label-text-color: var(--ev-accent-primary, #80d5cb);
+
+  // Prefix/suffix icon colors
+  --mat-form-field-leading-icon-color: var(--ev-text-muted, #889391);
+  --mat-form-field-trailing-icon-color: var(--ev-text-muted, #889391);
+
+  // Outlined appearance shape and states
+  --mdc-outlined-text-field-container-shape: var(--ev-radius-md, 8px);
+  --mdc-outlined-text-field-hover-outline-color: var(--ev-border-strong, rgba(136, 147, 145, 0.3));
+  --mdc-outlined-text-field-focus-outline-width: 2px;
+  --mdc-outlined-text-field-disabled-outline-color: var(--ev-border-subtle, rgba(62, 73, 71, 0.3));
+  --mdc-outlined-text-field-disabled-input-text-color: var(--ev-text-muted, #889391);
+  --mdc-outlined-text-field-disabled-label-text-color: var(--ev-text-muted, #889391);
+
+  // Error state colors
+  --mdc-outlined-text-field-error-outline-color: var(--ev-status-error, #ffb4ab);
+  --mdc-outlined-text-field-error-focus-outline-color: var(--ev-status-error, #ffb4ab);
+  --mdc-outlined-text-field-error-hover-outline-color: var(--ev-status-error, #ffb4ab);
+  --mdc-outlined-text-field-error-label-text-color: var(--ev-status-error, #ffb4ab);
+  --mdc-outlined-text-field-error-focus-label-text-color: var(--ev-status-error, #ffb4ab);
+
+  // Caret color
+  --mdc-outlined-text-field-caret-color: var(--ev-accent-primary, #80d5cb);
+  --mdc-filled-text-field-caret-color: var(--ev-accent-primary, #80d5cb);
+}
+
+// =============================================================================
+// Form Field Prefix/Suffix — Alignment & Spacing Fixes
+// =============================================================================
+// Fixes clipping, overflow, and alignment issues with matPrefix/matSuffix icons
+// in the outlined appearance form fields used throughout the auth pages.
+
+// Prefix icon container — proper spacing so icon doesn't clip into border/label
+.mat-mdc-form-field .mat-mdc-form-field-icon-prefix {
+  display: flex;
+  align-items: center;
+  padding: 0 8px 0 12px;
+  overflow: visible;
+
+  > .mat-icon {
+    padding: 0;
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    color: var(--ev-text-muted, #64748b);
+    overflow: visible;
+  }
+}
+
+// Suffix icon container — ensure button/icon is fully visible and not clipped
+.mat-mdc-form-field .mat-mdc-form-field-icon-suffix {
+  display: flex;
+  align-items: center;
+  padding: 0 4px 0 0;
+  overflow: visible;
+
+  > .mat-icon {
+    padding: 0;
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    color: var(--ev-text-muted, #64748b);
+    overflow: visible;
+  }
+
+  // Fix the icon-button suffix (password visibility toggle)
+  > .mat-mdc-icon-button,
+  > button[mat-icon-button] {
+    width: 36px;
+    height: 36px;
+    padding: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+    flex-shrink: 0;
+
+    .mat-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+      min-width: 20px;
+      overflow: visible;
+    }
+  }
+}
+
+// Ensure the form-field flex container doesn't clip prefix/suffix
+.mat-mdc-form-field .mat-mdc-text-field-wrapper {
+  overflow: visible;
+}
+
+.mat-mdc-form-field .mat-mdc-form-field-flex {
+  align-items: center;
+  overflow: visible;
+}
+
+// Ensure the infix (input area) has proper padding when prefix is present
+.mat-mdc-form-field .mat-mdc-form-field-infix {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+}
+
+// Fix floating label position with prefix icons — ensure label doesn't overlap icon
+.mat-mdc-form-field.mat-mdc-form-field-has-icon-prefix .mat-mdc-floating-label {
+  transform-origin: left center;
+}
+
+// Fix mat-error text color and sizing
+.mat-mdc-form-field .mat-mdc-form-field-error {
+  color: var(--ev-status-error, #ef4444);
+  font-size: 0.75rem;
+}
+
+// Subscript (hint/error) wrapper spacing
+.mat-mdc-form-field .mat-mdc-form-field-subscript-wrapper {
+  padding: 0 0 0 4px;
+}
+
+// Outlined notch — ensure label notch doesn't clip
+.mat-mdc-form-field .mdc-notched-outline {
+  overflow: visible;
+}
+
+// List Items
+.mat-mdc-list-item {
+  --mdc-list-list-item-label-text-color: var(--ev-text-primary, #e0e3e1);
+  --mdc-list-list-item-supporting-text-color: var(--ev-text-secondary, #bdc9c6);
+  --mdc-list-list-item-leading-icon-color: var(--ev-text-muted, #889391);
+  --mdc-list-list-item-hover-state-layer-color: var(--ev-bg-tertiary, #181c1c);
+}
+
+// =============================================================================
+// Additional Component Overrides
+// =============================================================================
+
+// Buttons — accent color for raised/flat buttons
+.mat-mdc-raised-button,
+.mat-mdc-flat-button,
+.mat-mdc-unelevated-button {
+  &.mat-primary {
+    --mdc-filled-button-container-color: var(--ev-accent-primary, #80d5cb);
+    --mdc-filled-button-label-text-color: var(--ev-text-inverse, #003733);
+  }
+}
+
+// Chips
+.mat-mdc-chip {
+  --mdc-chip-elevated-container-color: var(--ev-bg-tertiary, #181c1c);
+  --mdc-chip-label-text-color: var(--ev-text-primary, #e0e3e1);
+}
+
+// Tabs
+.mat-mdc-tab-group,
+.mat-mdc-tab-nav-bar {
+  --mdc-tab-indicator-active-indicator-color: var(--ev-accent-primary, #80d5cb);
+  --mat-tab-header-active-label-text-color: var(--ev-accent-primary, #80d5cb);
+  --mat-tab-header-inactive-label-text-color: var(--ev-text-secondary, #bdc9c6);
+}
+
+// Snackbar
+.mat-mdc-snack-bar-container {
+  --mdc-snackbar-container-color: var(--ev-bg-elevated, #262b2a);
+  --mdc-snackbar-supporting-text-color: var(--ev-text-primary, #e0e3e1);
+}
+
+// Select / Option
+.mat-mdc-select {
+  --mat-select-trigger-text-color: var(--ev-text-primary, #e0e3e1);
+  --mat-select-enabled-arrow-color: var(--ev-text-secondary, #bdc9c6);
+}
+
+.mat-mdc-option {
+  --mat-option-label-text-color: var(--ev-text-primary, #e0e3e1);
+  --mat-option-hover-state-layer-color: var(--ev-bg-tertiary, #181c1c);
+  --mat-option-selected-state-layer-color: var(--ev-bg-elevated, #262b2a);
+}
+
+// Tooltip
+.mat-mdc-tooltip {
+  --mdc-plain-tooltip-container-color: var(--ev-bg-elevated, #262b2a);
+  --mdc-plain-tooltip-supporting-text-color: var(--ev-text-primary, #e0e3e1);
+}
+
+// Progress indicators
+.mat-mdc-progress-bar {
+  --mdc-linear-progress-active-indicator-color: var(--ev-accent-primary, #80d5cb);
+  --mdc-linear-progress-track-color: var(--ev-bg-tertiary, #181c1c);
+}
+
+.mat-mdc-progress-spinner {
+  --mdc-circular-progress-active-indicator-color: var(--ev-accent-primary, #80d5cb);
+}
+
+// =============================================================================
+// Code / Monospace Typography Override
+// =============================================================================
+// Apply JetBrains Mono to elements displaying code, hashes, file paths,
+// and numeric identifiers.
+
+code,
+pre,
+.mono,
+.code-text,
+.hash-value,
+.file-path,
+.numeric-id {
+  font-family: var(--ev-font-family-mono, 'JetBrains Mono', 'Courier New', monospace);
+}

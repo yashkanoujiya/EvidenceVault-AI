@@ -1,0 +1,273 @@
+// =============================================================================
+// MFA Challenge — Forensic Intelligence OS
+//
+// Reuses the forensic-teal palette and glassmorphism mixins already
+// established by the login and onboarding components. No new design tokens
+// are introduced here (Requirement 5.5).
+// =============================================================================
+
+.challenge-page {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0b1120;
+  overflow: hidden;
+  padding: 24px;
+}
+
+.challenge-grid-overlay {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(15, 118, 110, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+  z-index: 0;
+}
+
+.challenge-scanline {
+  position: absolute;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(to right, transparent, #80d5cb, transparent);
+  opacity: 0.3;
+  z-index: 1;
+  animation: scanMove 8s linear infinite;
+}
+
+@keyframes scanMove {
+  0% { top: 0%; }
+  100% { top: 100%; }
+}
+
+.challenge-card {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 480px;
+  padding: 40px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: rgba(15, 23, 42, 0.7);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(62, 73, 71, 0.4);
+  border-radius: 18px;
+  box-shadow:
+    0 30px 80px rgba(2, 6, 23, 0.6),
+    inset 0 1px 0 rgba(128, 213, 203, 0.08);
+}
+
+.challenge-icon-ring {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 118, 110, 0.16);
+  border: 1px solid rgba(128, 213, 203, 0.4);
+  margin-bottom: 16px;
+
+  .material-symbols-outlined {
+    font-size: 36px;
+    color: #80d5cb;
+  }
+}
+
+.challenge-meta {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: #80d5cb;
+  margin-bottom: 4px;
+}
+
+.challenge-title {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 28px;
+  font-weight: 600;
+  color: #f1f5f9;
+  margin: 0 0 8px;
+}
+
+.challenge-subtitle {
+  font-size: 14px;
+  color: #94a3b8;
+  margin: 0 0 24px;
+  line-height: 1.5;
+}
+
+.challenge-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: rgba(220, 38, 38, 0.12);
+  border: 1px solid rgba(220, 38, 38, 0.4);
+  color: #fecaca;
+  font-size: 13px;
+  margin-bottom: 20px;
+  text-align: left;
+
+  .material-symbols-outlined {
+    font-size: 18px;
+  }
+}
+
+// OTP digit grid — same shape as MfaVerificationComponent
+.otp-inputs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 24px;
+
+  .otp-digit {
+    width: 48px;
+    height: 56px;
+    text-align: center;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 22px;
+    color: #f1f5f9;
+    background: rgba(2, 6, 23, 0.6);
+    border: 1px solid rgba(62, 73, 71, 0.6);
+    border-radius: 8px;
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+
+    &:focus {
+      outline: none;
+      border-color: #80d5cb;
+      box-shadow: 0 0 0 3px rgba(128, 213, 203, 0.18);
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+}
+
+.recovery-input-wrap {
+  position: relative;
+  width: 100%;
+  margin-bottom: 24px;
+
+  .material-symbols-outlined {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 20px;
+    color: #80d5cb;
+  }
+
+  .recovery-input {
+    width: 100%;
+    padding: 14px 14px 14px 44px;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 16px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #f1f5f9;
+    background: rgba(2, 6, 23, 0.6);
+    border: 1px solid rgba(62, 73, 71, 0.6);
+    border-radius: 8px;
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+
+    &:focus {
+      outline: none;
+      border-color: #80d5cb;
+      box-shadow: 0 0 0 3px rgba(128, 213, 203, 0.18);
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+}
+
+.challenge-submit-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 16px;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #0b1120;
+  background: linear-gradient(135deg, #80d5cb 0%, #0f766e 100%);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 120ms ease, opacity 120ms ease;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .spin {
+    animation: spin 1s linear infinite;
+  }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.challenge-toggle-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 6px 8px;
+  font-size: 13px;
+  color: #80d5cb;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+
+  &:hover {
+    color: #a7eee5;
+  }
+
+  .material-symbols-outlined {
+    font-size: 16px;
+  }
+}
+
+.challenge-footer {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(62, 73, 71, 0.4);
+  width: 100%;
+
+  .challenge-footer-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: #94a3b8;
+    text-decoration: none;
+
+    &:hover {
+      color: #f1f5f9;
+    }
+
+    .material-symbols-outlined {
+      font-size: 16px;
+    }
+  }
+}

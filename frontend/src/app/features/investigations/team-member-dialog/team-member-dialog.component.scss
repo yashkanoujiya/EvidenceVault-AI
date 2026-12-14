@@ -1,0 +1,66 @@
+// =============================================================================
+// Team Member Dialog — Forensic Intelligence OS
+// =============================================================================
+
+:host ::ng-deep .mat-mdc-dialog-surface {
+  background: rgba(28, 32, 32, 0.98) !important;
+  border: 1px solid rgba(128, 213, 203, 0.2) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 0 32px rgba(15, 118, 110, 0.2) !important;
+}
+
+h2[mat-dialog-title] {
+  font-family: 'Inter', sans-serif !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  color: var(--ev-text-primary, #e0e3e1) !important;
+  padding: 18px 22px 10px !important;
+  margin: 0 !important;
+  border-bottom: 1px solid rgba(62, 73, 71, 0.3);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  &::before {
+    content: '👥';
+    color: var(--ev-accent-primary, #80d5cb);
+    font-size: 14px;
+  }
+}
+
+.full-width {
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+mat-dialog-content {
+  min-width: 360px;
+  padding: 18px 22px !important;
+  background: transparent !important;
+  color: var(--ev-text-primary, #e0e3e1) !important;
+
+  @media (max-width: 600px) { min-width: 280px; }
+}
+
+mat-dialog-actions {
+  padding: 12px 22px !important;
+  border-top: 1px solid rgba(62, 73, 71, 0.3);
+  background: rgba(11, 15, 14, 0.4);
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Inter', sans-serif !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.06em !important;
+    text-transform: uppercase !important;
+
+    .material-symbols-outlined { font-size: 16px; }
+  }
+
+  button[mat-raised-button][color="primary"] {
+    box-shadow: 0 0 12px rgba(128, 213, 203, 0.3);
+  }
+}

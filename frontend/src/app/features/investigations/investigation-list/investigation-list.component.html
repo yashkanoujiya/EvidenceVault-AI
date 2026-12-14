@@ -1,0 +1,145 @@
+<div class="investigations-container">
+
+  <!-- Header -->
+  <div class="investigations-header">
+    <div class="header-title-section">
+      <span class="material-symbols-outlined header-icon">folder_managed</span>
+      <div>
+        <h1 class="header-title">Case Investigations</h1>
+        <p class="header-subtitle">Active forensic operations and case management</p>
+      </div>
+    </div>
+    <button class="new-case-btn" (click)="openCreateDialog()">
+      <span class="material-symbols-outlined">add_circle</span>
+      <span>New Investigation</span>
+    </button>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-panel">
+    <div class="filter-search">
+      <span class="material-symbols-outlined filter-search-icon">search</span>
+      <input class="filter-search-input"
+             type="text"
+             placeholder="Search by case title, description, or status..."
+             (keyup)="applyFilter($event)">
+    </div>
+
+    <div class="filter-selects">
+      <mat-form-field appearance="outline" class="filter-field">
+        <mat-label>Status</mat-label>
+        <mat-select [(value)]="statusFilter" (selectionChange)="onStatusFilterChange($event.value)">
+          <mat-option value="">All Statuses</mat-option>
+          <mat-option value="open">Open</mat-option>
+          <mat-option value="in-progress">In Progress</mat-option>
+          <mat-option value="closed">Closed</mat-option>
+          <mat-option value="archived">Archived</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  @if (isLoading) {
+    <div class="loading-container">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p class="loading-text">Loading active investigations...</p>
+    </div>
+  }
+
+  <!-- Table Panel -->
+  @if (!isLoading) {
+    <div class="case-table-panel">
+      <div class="table-panel-header">
+        <div class="table-header-left">
+          <span class="table-dot"></span>
+          <span class="table-header-label">Active Case Registry</span>
+        </div>
+        <span class="table-record-count">{{ dataSource.data.length }} cases</span>
+      </div>
+
+      <div class="table-container">
+        <table mat-table [dataSource]="dataSource" matSort class="cases-table"
+               [trackBy]="trackInvestigation">
+
+          <ng-container matColumnDef="title">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>CASE TITLE</th>
+            <td mat-cell *matCellDef="let inv">
+              <div class="case-title-cell">
+                <span class="material-symbols-outlined case-icon">folder_open</span>
+                <span class="case-title-text">{{ inv.title }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>STATUS</th>
+            <td mat-cell *matCellDef="let inv">
+              <span class="case-status-badge" [attr.data-status]="inv.status">
+                <span class="case-status-dot"></span>
+                {{ inv.status | titlecase }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="createdBy">
+            <th mat-header-cell *matHeaderCellDef>LEAD ANALYST</th>
+            <td mat-cell *matCellDef="let inv">
+              <span class="actor-text">{{ getFullName(inv.createdBy) }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="teamMembers">
+            <th mat-header-cell *matHeaderCellDef>TEAM</th>
+            <td mat-cell *matCellDef="let inv">
+              <div class="team-chips">
+                @for (member of $any(inv.teamMembers).slice(0, 3); track member._id) {
+                  <span class="team-chip">{{ getFullName(member) }}</span>
+                }
+                @if (inv.teamMembers.length > 3) {
+                  <span class="team-chip team-chip-more">+{{ inv.teamMembers.length - 3 }}</span>
+                }
+                @if (inv.teamMembers.length === 0) {
+                  <span class="team-empty">—</span>
+                }
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="createdAt">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>OPENED</th>
+            <td mat-cell *matCellDef="let inv">
+              <span class="timestamp-text">{{ inv.createdAt | date:'mediumDate' }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>ACTIONS</th>
+            <td mat-cell *matCellDef="let inv">
+              <button class="action-btn" (click)="viewInvestigation(inv); $event.stopPropagation()" matTooltip="View case">
+                <span class="material-symbols-outlined">open_in_new</span>
+              </button>
+              <button class="action-btn" (click)="editInvestigation(inv, $event)" matTooltip="Edit case">
+                <span class="material-symbols-outlined">edit</span>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="case-row" (click)="viewInvestigation(row)"></tr>
+
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell no-data-cell" [attr.colspan]="displayedColumns.length">
+              <div class="no-data-content">
+                <span class="material-symbols-outlined no-data-icon">folder_off</span>
+                <span>No active investigations found.</span>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <mat-paginator [pageSizeOptions]="[10, 25, 50]" showFirstLastButtons></mat-paginator>
+    </div>
+  }
+</div>

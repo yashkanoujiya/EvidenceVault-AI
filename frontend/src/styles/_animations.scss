@@ -1,0 +1,139 @@
+// =============================================================================
+// Animations Library — EvidenceVault AI Enterprise Forensic Theme
+// =============================================================================
+// Keyframe animations and transition utilities for entrance effects.
+// All animations use only compositor-friendly properties (transform, opacity)
+// to ensure GPU-composited rendering with no layout thrashing.
+// Maximum animation duration: 400ms.
+
+// -----------------------------------------------------------------------------
+// @keyframes Definitions
+// -----------------------------------------------------------------------------
+
+/// fadeInUp — Entrance animation combining upward translation with opacity fade.
+/// Used for KPI cards and content blocks appearing on page load.
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/// fadeIn — General entrance animation using opacity only.
+/// Used for elements that appear without directional movement.
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateZ(0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateZ(0);
+  }
+}
+
+/// slideInLeft — Entrance from left for sidebar elements.
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Animation Utility Classes
+// -----------------------------------------------------------------------------
+
+/// Base entrance animation — fade in with upward slide.
+.ev-animate-fade-in-up {
+  animation: fadeInUp var(--ev-duration-slow, 400ms) var(--ev-easing-default, cubic-bezier(0.4, 0, 0.2, 1)) both;
+}
+
+/// General fade-in entrance animation.
+.ev-animate-fade-in {
+  animation: fadeIn var(--ev-duration-normal, 250ms) var(--ev-easing-default, cubic-bezier(0.4, 0, 0.2, 1)) both;
+}
+
+/// Slide in from left animation.
+.ev-animate-slide-in-left {
+  animation: slideInLeft var(--ev-duration-normal, 250ms) var(--ev-easing-default, cubic-bezier(0.4, 0, 0.2, 1)) both;
+}
+
+// -----------------------------------------------------------------------------
+// Staggered Animation Delay Utilities
+// -----------------------------------------------------------------------------
+// Used for sequential card entrance effects (e.g., KPI cards appearing one
+// after another). Each delay increment is 50ms to keep total stagger within
+// the 400ms budget for a set of 4–8 items.
+
+.ev-animate-delay-1 {
+  animation-delay: 50ms;
+}
+
+.ev-animate-delay-2 {
+  animation-delay: 100ms;
+}
+
+.ev-animate-delay-3 {
+  animation-delay: 150ms;
+}
+
+.ev-animate-delay-4 {
+  animation-delay: 200ms;
+}
+
+.ev-animate-delay-5 {
+  animation-delay: 250ms;
+}
+
+.ev-animate-delay-6 {
+  animation-delay: 300ms;
+}
+
+.ev-animate-delay-7 {
+  animation-delay: 350ms;
+}
+
+.ev-animate-delay-8 {
+  animation-delay: 400ms;
+}
+
+// -----------------------------------------------------------------------------
+// Reduced Motion — Accessibility
+// -----------------------------------------------------------------------------
+// When the user prefers reduced motion, disable all decorative animations
+// by setting durations to zero. Loading spinners and progress indicators
+// are preserved (they use the .ev-animation-essential class).
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+
+  // Preserve essential animations (loading spinners, progress indicators)
+  .ev-animation-essential,
+  .ev-animation-essential *,
+  .ev-animation-essential::before,
+  .ev-animation-essential::after {
+    animation-duration: revert !important;
+    animation-delay: revert !important;
+    transition-duration: revert !important;
+    transition-delay: revert !important;
+  }
+}

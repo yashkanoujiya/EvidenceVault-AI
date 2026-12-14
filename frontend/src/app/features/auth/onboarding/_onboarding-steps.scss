@@ -1,0 +1,172 @@
+// =============================================================================
+// Shared Onboarding Step Styles
+// =============================================================================
+
+.step-container {
+  position: relative;
+  z-index: 2;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.step-header {
+  margin-bottom: 24px;
+}
+
+.step-page-title {
+  font-family: 'Inter', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ev-text-primary, #e0e3e1);
+  margin: 0 0 6px;
+}
+
+.step-page-subtitle {
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  color: var(--ev-text-secondary, #bdc9c6);
+  margin: 0;
+  max-width: 700px;
+}
+
+.step-meta {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--ev-text-muted, #889391);
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border: 1px solid rgba(62, 73, 71, 0.5);
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+
+.glass-panel {
+  background: rgba(17, 24, 39, 0.6);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(15, 118, 110, 0.2);
+  border-radius: 12px;
+  transition: all 0.3s ease;
+
+  @supports not (backdrop-filter: blur(20px)) { background: rgba(17, 24, 39, 0.95); }
+}
+
+.field-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+
+.field-label {
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ev-accent-primary, #80d5cb);
+  margin-left: 4px;
+}
+
+.field-input-wrap {
+  position: relative;
+}
+
+.field-input,
+.field-select {
+  width: 100%;
+  background: rgba(11, 15, 14, 0.6);
+  border: 1px solid rgba(62, 73, 71, 0.5);
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--ev-text-primary, #e0e3e1);
+  outline: none;
+  transition: all 0.2s ease;
+
+  &::placeholder { color: rgba(189, 201, 198, 0.3); }
+  &:focus { border-color: var(--ev-accent-primary, #80d5cb); box-shadow: 0 0 0 3px rgba(128, 213, 203, 0.15); }
+}
+
+.field-select {
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  padding-right: 40px;
+}
+
+.field-suffix-icon {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: rgba(189, 201, 198, 0.4);
+  font-size: 18px;
+  pointer-events: none;
+}
+
+// Buttons
+.step-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 24px;
+  gap: 12px;
+}
+
+.step-btn-secondary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 20px;
+  background: transparent;
+  border: 1px solid rgba(62, 73, 71, 0.5);
+  border-radius: 8px;
+  color: var(--ev-text-secondary, #bdc9c6);
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover { border-color: rgba(128, 213, 203, 0.3); color: var(--ev-accent-primary, #80d5cb); }
+  .material-symbols-outlined { font-size: 16px; }
+}
+
+.step-btn-primary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 28px;
+  background: var(--ev-accent-primary, #80d5cb);
+  border: none;
+  border-radius: 8px;
+  color: var(--ev-text-inverse, #003733);
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 0 15px rgba(15, 118, 110, 0.4);
+
+  &:hover:not(:disabled) {
+    box-shadow: 0 0 25px rgba(15, 118, 110, 0.6);
+    transform: scale(0.99);
+  }
+  &:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+  .material-symbols-outlined { font-size: 16px; transition: transform 0.2s ease; }
+  &:hover .material-symbols-outlined { transform: translateX(2px); }
+}
+
+// Section dividers
+.section-title {
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ev-accent-primary, #80d5cb);
+  text-transform: uppercase;
+  margin: 0 0 12px;
+}

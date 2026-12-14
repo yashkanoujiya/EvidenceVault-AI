@@ -1,0 +1,57 @@
+// =============================================================================
+// Typography System — EvidenceVault AI Enterprise Forensic Theme
+// =============================================================================
+// Font imports, font-face declarations, and SCSS variables for the type system.
+// Uses font-display: swap for async loading and graceful fallback.
+// Total font payload target: < 150KB uncompressed.
+//
+// Note: Actual <link> tags for Google Fonts are added in index.html (task 2.2).
+// This file provides @font-face declarations as a fallback/alternative loading
+// strategy and defines the SCSS variables for font stacks used throughout the app.
+
+// =============================================================================
+// Google Fonts @import — Inter (400, 500, 600, 700) + JetBrains Mono (400, 500)
+// Subset: latin only to keep payload under 150KB
+// =============================================================================
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+// =============================================================================
+// Font Family Variables (SCSS)
+// =============================================================================
+// Primary text font — Inter with comprehensive system font fallback stack
+$ev-font-family-primary: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+// Monospace font — JetBrains Mono for code, hashes, file paths, numeric IDs
+$ev-font-family-mono: 'JetBrains Mono', 'Courier New', monospace;
+
+// =============================================================================
+// CSS Custom Properties for Font Families
+// =============================================================================
+:root {
+  --ev-font-family-primary: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --ev-font-family-mono: 'JetBrains Mono', 'Courier New', monospace;
+
+  // ---------------------------------------------------------------------------
+  // Type Scale — line-heights matched to system font metrics to prevent
+  // layout shift when custom fonts load (font-display: swap)
+  // ---------------------------------------------------------------------------
+  --ev-font-size-xs: 0.75rem;    // 12px
+  --ev-font-size-sm: 0.875rem;   // 14px
+  --ev-font-size-base: 1rem;     // 16px
+  --ev-font-size-md: 1.125rem;   // 18px
+  --ev-font-size-lg: 1.25rem;    // 20px
+  --ev-font-size-xl: 1.5rem;     // 24px
+  --ev-font-size-2xl: 1.875rem;  // 30px
+  --ev-font-size-3xl: 2.25rem;   // 36px
+
+  // Line heights — matched between Inter and system fonts to prevent layout shift
+  --ev-line-height-tight: 1.25;
+  --ev-line-height-normal: 1.5;
+  --ev-line-height-relaxed: 1.625;
+
+  // Font weights
+  --ev-font-weight-regular: 400;
+  --ev-font-weight-medium: 500;
+  --ev-font-weight-semibold: 600;
+  --ev-font-weight-bold: 700;
+}

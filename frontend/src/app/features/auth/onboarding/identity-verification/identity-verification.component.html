@@ -1,0 +1,182 @@
+<div class="step-container">
+  <div class="step-header">
+    <span class="step-meta">STEP 01 OF 05 — IDENTITY VETTING</span>
+    <h1 class="step-page-title">Personal Credentials</h1>
+    <p class="step-page-subtitle">Establish the legal identity of the acting operative for audit logging. All fields are encrypted in transit and at rest.</p>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="step-error-banner">
+      <span class="material-symbols-outlined">error</span>
+      <span>{{ errorMessage() }}</span>
+    </div>
+  }
+
+  <div class="content-grid">
+
+    <!-- Form Panel -->
+    <form [formGroup]="identityForm" (ngSubmit)="onSubmit()" class="form-panel glass-panel">
+      <div class="form-corner-decoration"></div>
+
+      <div class="form-grid">
+        <div class="field-group">
+          <label class="field-label">FIRST NAME</label>
+          <div class="field-input-wrap">
+            <input class="field-input" type="text" formControlName="firstName" placeholder="ELIAS">
+            <span class="material-symbols-outlined field-suffix-icon">person</span>
+          </div>
+          @if (identityForm.get('firstName')?.hasError('required') && identityForm.get('firstName')?.touched) {
+            <span class="field-error">Required</span>
+          }
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">LAST NAME</label>
+          <div class="field-input-wrap">
+            <input class="field-input" type="text" formControlName="lastName" placeholder="VANCE">
+            <span class="material-symbols-outlined field-suffix-icon">person</span>
+          </div>
+          @if (identityForm.get('lastName')?.hasError('required') && identityForm.get('lastName')?.touched) {
+            <span class="field-error">Required</span>
+          }
+        </div>
+
+        <div class="field-group field-group-full">
+          <label class="field-label">OFFICIAL EMAIL</label>
+          <div class="field-input-wrap">
+            <input class="field-input" type="email" formControlName="email" placeholder="e.vance@agency.gov">
+            <span class="material-symbols-outlined field-suffix-icon">alternate_email</span>
+          </div>
+          @if (identityForm.get('email')?.hasError('email') && identityForm.get('email')?.touched) {
+            <span class="field-error">Invalid email format</span>
+          }
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">AGENCY / ORGANIZATION</label>
+          <div class="field-input-wrap">
+            <select class="field-select" formControlName="agency">
+              <option value="CYBER_CRIME_DIVISION">CYBER_CRIME_DIVISION</option>
+              <option value="FEDERAL_INTELLIGENCE">FEDERAL_INTELLIGENCE</option>
+              <option value="INTERPOL_DIGITAL">INTERPOL_DIGITAL</option>
+              <option value="PRIVATE_FORENSICS">PRIVATE_FORENSICS</option>
+            </select>
+            <span class="material-symbols-outlined field-suffix-icon">corporate_fare</span>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">DEPARTMENT</label>
+          <div class="field-input-wrap">
+            <input class="field-input" type="text" formControlName="department" placeholder="TACTICAL_ANALYSIS">
+            <span class="material-symbols-outlined field-suffix-icon">lan</span>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">PASSPHRASE_HASH</label>
+          <div class="field-input-wrap">
+            <input class="field-input" [type]="hidePassword() ? 'password' : 'text'" formControlName="password" placeholder="••••••••••••">
+            <span class="material-symbols-outlined field-suffix-icon clickable" (click)="togglePassword()">
+              {{ hidePassword() ? 'visibility_off' : 'visibility' }}
+            </span>
+          </div>
+          @if (identityForm.get('password')?.hasError('minlength') && identityForm.get('password')?.touched) {
+            <span class="field-error">Min 8 characters</span>
+          }
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">CONFIRM PASSPHRASE</label>
+          <div class="field-input-wrap">
+            <input class="field-input" [type]="hideConfirm() ? 'password' : 'text'" formControlName="confirmPassword" placeholder="••••••••••••">
+            <span class="material-symbols-outlined field-suffix-icon clickable" (click)="toggleConfirm()">
+              {{ hideConfirm() ? 'visibility_off' : 'visibility' }}
+            </span>
+          </div>
+          @if (identityForm.get('confirmPassword')?.hasError('passwordMismatch') && identityForm.get('confirmPassword')?.touched) {
+            <span class="field-error">Passphrases do not match</span>
+          }
+        </div>
+      </div>
+
+      <div class="step-actions">
+        <a routerLink="/auth/login" class="step-btn-secondary">
+          <span class="material-symbols-outlined">arrow_back</span>
+          Cancel
+        </a>
+        <button type="submit" class="step-btn-primary" [disabled]="isSubmitting()">
+          <span>{{ isSubmitting() ? 'Initializing...' : 'Initialize Phase 02' }}</span>
+          <span class="material-symbols-outlined">arrow_forward</span>
+        </button>
+      </div>
+    </form>
+
+    <!-- Right Sidebar Widgets -->
+    <aside class="side-widgets">
+
+      <!-- ID Preview -->
+      <div class="widget-card glass-panel">
+        <div class="widget-banner"></div>
+        <div class="widget-body">
+          <div class="id-preview-icon">
+            <span class="material-symbols-outlined">badge</span>
+          </div>
+          <h3 class="widget-title">ID_PREVIEW</h3>
+          <p class="widget-meta">Awaiting Credential Sync...</p>
+        </div>
+      </div>
+
+      <!-- System Readiness -->
+      <div class="widget-card glass-panel widget-padded">
+        <div class="widget-header">
+          <span class="widget-header-label">SYSTEM READINESS</span>
+          <span class="widget-pulse-dot"></span>
+        </div>
+        <div class="readiness-bars">
+          <div class="bar-item">
+            <div class="bar-row">
+              <span>BIO_ENCRYPTION_SYNC</span>
+              <span class="bar-value">94%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width: 94%"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-row">
+              <span>VPN_TUNNEL_INTEGRITY</span>
+              <span class="bar-value">100%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width: 100%"></div></div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-row">
+              <span>DATABASE_LATENCY</span>
+              <span class="bar-value bar-value-info">14ms</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill bar-fill-info" style="width: 15%"></div></div>
+          </div>
+        </div>
+        <div class="vetted-row">
+          <div class="vetted-icon-box">
+            <span class="material-symbols-outlined">verified</span>
+          </div>
+          <div>
+            <p class="vetted-title">Environment Vetted</p>
+            <p class="vetted-desc">Kernel-level security active. No unauthorized hooks detected.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trust Score -->
+      <div class="widget-card glass-panel widget-padded trust-card">
+        <div class="trust-info">
+          <span class="trust-label">TRUST SCORE</span>
+          <span class="trust-value">AA-982</span>
+        </div>
+        <div class="trust-icon-box">
+          <span class="material-symbols-outlined">radar</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>

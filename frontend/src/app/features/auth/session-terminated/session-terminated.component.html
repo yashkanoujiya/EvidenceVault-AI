@@ -1,0 +1,51 @@
+<div class="terminated-page">
+  <div class="terminated-grid-overlay"></div>
+  <div class="terminated-scanline"></div>
+  <div class="terminated-glow"></div>
+
+  <div class="terminated-card">
+    <!-- Warning Icon Hero -->
+    <div class="warning-orbit">
+      <div class="warning-pulse-ring warning-ring-1"></div>
+      <div class="warning-pulse-ring warning-ring-2"></div>
+      <div class="warning-center">
+        <span class="material-symbols-outlined">{{ explanation().icon }}</span>
+      </div>
+    </div>
+
+    <!-- Status -->
+    <span class="terminated-meta">{{ explanation().badge }}</span>
+    <h1 class="terminated-title">{{ explanation().title }}</h1>
+    <p class="terminated-subtitle">{{ explanation().body }}</p>
+
+    <!-- Session Details -->
+    <div class="session-details">
+      <div class="session-detail-row">
+        <span class="session-label">TERMINATED AT</span>
+        <span class="session-value">{{ getTerminatedTime() }} UTC</span>
+      </div>
+      <div class="session-detail-row">
+        <span class="session-label">REASON</span>
+        <span class="session-value session-value-warning">{{ explanation().protocol }}</span>
+      </div>
+    </div>
+
+    <!-- Auto Redirect Notice -->
+    <div class="redirect-notice">
+      <span class="material-symbols-outlined redirect-icon">timer</span>
+      <span>Auto-redirecting to access portal in <strong class="redirect-countdown">{{ countdown() }}s</strong></span>
+    </div>
+
+    <!-- Single primary action: Sign in → /auth/login (Requirement 3.11) -->
+    <button class="terminated-primary-btn" type="button" (click)="reauthenticate()">
+      <span class="material-symbols-outlined">login</span>
+      <span>Sign in</span>
+    </button>
+
+    <!-- Footer -->
+    <div class="terminated-footer">
+      <span class="material-symbols-outlined">history_edu</span>
+      <span>This event has been logged to the immutable audit trail</span>
+    </div>
+  </div>
+</div>

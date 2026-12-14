@@ -1,0 +1,505 @@
+// =============================================================================
+// Dashboard Component — Forensic Intelligence Command Center
+// =============================================================================
+// Cinematic enterprise dashboard with glassmorphism panels, teal glow accents,
+// and intelligence-grade data visualization layout.
+// Inspired by Palantir, CrowdStrike Falcon, and the Stitch dashboard exports.
+
+@use '../../../styles/mixins' as *;
+
+// =============================================================================
+// Keyframe Animations
+// =============================================================================
+
+@keyframes dashboardFadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.8; }
+}
+
+@keyframes progressShimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(200%); }
+}
+
+// =============================================================================
+// Page Container
+// =============================================================================
+
+.dashboard-container {
+  @include ev-page-container();
+  padding: 16px;
+  max-width: 100%;
+}
+
+// =============================================================================
+// Loading State
+// =============================================================================
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 0;
+  min-height: 400px;
+
+  .loading-text {
+    margin-top: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ev-text-secondary, #bdc9c6);
+  }
+}
+
+// =============================================================================
+// Error Panel
+// =============================================================================
+
+.error-panel {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  background: rgba(255, 180, 171, 0.05);
+  border: 1px solid rgba(255, 180, 171, 0.3);
+  border-radius: 8px;
+  margin-bottom: 24px;
+}
+
+.error-icon {
+  font-size: 24px;
+  color: var(--ev-status-error, #ffb4ab);
+}
+
+.error-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.error-label {
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ev-status-error, #ffb4ab);
+}
+
+.error-message {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--ev-text-primary, #e0e3e1);
+}
+
+// =============================================================================
+// KPI Grid
+// =============================================================================
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 16px;
+
+  @media (max-width: 1200px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// =============================================================================
+// KPI Card — Glassmorphism Intelligence Panel
+// =============================================================================
+
+.kpi-card {
+  position: relative;
+  overflow: hidden;
+  padding: 20px;
+  background: rgba(17, 24, 39, 0.6);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(136, 147, 145, 0.2);
+  border-radius: 8px;
+  transition: all 0.3s ease;
+
+  &:hover {
+    background: rgba(17, 24, 39, 0.7);
+    border-color: rgba(128, 213, 203, 0.3);
+    box-shadow: 0 0 12px rgba(15, 118, 110, 0.2);
+  }
+
+  // Entrance animation
+  &.ev-animate-fade-in-up {
+    animation: dashboardFadeInUp 400ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+
+  &.ev-animate-delay-1 { animation-delay: 50ms; }
+  &.ev-animate-delay-2 { animation-delay: 100ms; }
+  &.ev-animate-delay-3 { animation-delay: 150ms; }
+  &.ev-animate-delay-4 { animation-delay: 200ms; }
+
+  @supports not (backdrop-filter: blur(20px)) {
+    background: rgba(17, 24, 39, 0.95);
+  }
+}
+
+// KPI Glow — Decorative background orb
+.kpi-glow {
+  position: absolute;
+  top: -16px;
+  right: -16px;
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+  filter: blur(48px);
+  opacity: 0.15;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+
+  .kpi-card:hover & {
+    opacity: 0.3;
+  }
+
+  &.kpi-glow-primary { background: #80d5cb; }
+  &.kpi-glow-warning { background: #ffb598; }
+  &.kpi-glow-success { background: #80d5cb; }
+  &.kpi-glow-info { background: #b4c5ff; }
+}
+
+// KPI Header
+.kpi-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  position: relative;
+  z-index: 1;
+}
+
+.kpi-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ev-text-secondary, #bdc9c6);
+}
+
+.kpi-label-icon {
+  font-size: 16px;
+  color: var(--ev-text-muted, #889391);
+}
+
+.kpi-trend-icon {
+  font-size: 20px;
+  color: rgba(136, 147, 145, 0.5);
+  transition: color 0.2s ease;
+
+  .kpi-card:hover & {
+    color: var(--ev-accent-primary, #80d5cb);
+  }
+}
+
+// KPI Body
+.kpi-body {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 12px;
+}
+
+.kpi-value {
+  display: block;
+  font-family: 'Inter', sans-serif;
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 56px;
+  letter-spacing: -0.02em;
+  color: var(--ev-text-primary, #e0e3e1);
+}
+
+.kpi-meta {
+  display: block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  margin-top: 4px;
+
+  &.kpi-meta-primary { color: var(--ev-accent-primary, #80d5cb); }
+  &.kpi-meta-warning { color: var(--ev-accent-tertiary, #ffb598); }
+  &.kpi-meta-success { color: var(--ev-accent-primary, #80d5cb); }
+  &.kpi-meta-info { color: #b4c5ff; }
+}
+
+// KPI Progress Bar
+.kpi-progress {
+  position: relative;
+  height: 4px;
+  width: 100%;
+  background: rgba(49, 54, 53, 0.6);
+  border-radius: 2px;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.kpi-progress-bar {
+  height: 100%;
+  border-radius: 2px;
+  position: relative;
+  transition: width 0.6s ease;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 50%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    animation: progressShimmer 2s infinite;
+  }
+
+  &.kpi-progress-primary {
+    background: var(--ev-accent-primary, #80d5cb);
+    box-shadow: 0 0 8px rgba(128, 213, 203, 0.6);
+  }
+
+  &.kpi-progress-warning {
+    background: var(--ev-accent-tertiary, #ffb598);
+    box-shadow: 0 0 8px rgba(255, 181, 152, 0.6);
+  }
+
+  &.kpi-progress-success {
+    background: var(--ev-accent-primary, #80d5cb);
+    box-shadow: 0 0 8px rgba(128, 213, 203, 0.6);
+  }
+
+  &.kpi-progress-info {
+    background: #b4c5ff;
+    box-shadow: 0 0 8px rgba(180, 197, 255, 0.6);
+  }
+}
+
+// =============================================================================
+// Charts Grid
+// =============================================================================
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: 8fr 4fr;
+  gap: 16px;
+
+  @media (max-width: 1024px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// =============================================================================
+// Chart Panel — Intelligence Workspace
+// =============================================================================
+
+.chart-panel {
+  position: relative;
+  overflow: hidden;
+  background: rgba(17, 24, 39, 0.6);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(136, 147, 145, 0.2);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.3s ease;
+
+  &:hover {
+    border-color: rgba(128, 213, 203, 0.3);
+    box-shadow: 0 0 12px rgba(15, 118, 110, 0.15);
+  }
+
+  // Entrance animation
+  &.ev-animate-fade-in-up {
+    animation: dashboardFadeInUp 400ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+
+  &.ev-animate-delay-5 { animation-delay: 250ms; }
+  &.ev-animate-delay-6 { animation-delay: 300ms; }
+
+  @supports not (backdrop-filter: blur(20px)) {
+    background: rgba(17, 24, 39, 0.95);
+  }
+}
+
+.chart-panel-wide {
+  min-height: 380px;
+}
+
+.chart-panel-narrow {
+  min-height: 380px;
+}
+
+// Chart Panel Header
+.chart-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(62, 73, 71, 0.3);
+  background: linear-gradient(to right, rgba(15, 118, 110, 0.05), transparent);
+}
+
+.chart-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chart-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ev-accent-primary, #80d5cb);
+  box-shadow: 0 0 6px rgba(128, 213, 203, 0.8);
+  animation: pulseGlow 2s ease-in-out infinite;
+
+  &.chart-dot-secondary {
+    background: #b4c5ff;
+    box-shadow: 0 0 6px rgba(180, 197, 255, 0.8);
+  }
+}
+
+.chart-heading {
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ev-text-primary, #e0e3e1);
+  margin: 0;
+}
+
+.chart-panel-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.chart-time-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(62, 73, 71, 0.3);
+  color: var(--ev-text-secondary, #bdc9c6);
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    border-color: rgba(128, 213, 203, 0.3);
+    color: var(--ev-accent-primary, #80d5cb);
+  }
+
+  &.active {
+    background: rgba(128, 213, 203, 0.1);
+    border-color: rgba(128, 213, 203, 0.3);
+    color: var(--ev-accent-primary, #80d5cb);
+  }
+}
+
+// =============================================================================
+// Chart Wrapper
+// =============================================================================
+
+.chart-wrapper {
+  position: relative;
+  flex: 1;
+  padding: 20px;
+  min-height: 280px;
+
+  canvas {
+    border-radius: 4px;
+  }
+
+  @media (max-width: 768px) {
+    min-height: 220px;
+    padding: 12px;
+  }
+}
+
+.chart-wrapper-doughnut {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+// =============================================================================
+// Chart.js Dark Theme Overrides
+// =============================================================================
+
+::ng-deep {
+  .chartjs-tooltip {
+    background: rgba(28, 32, 32, 0.95) !important;
+    border: 1px solid rgba(62, 73, 71, 0.5) !important;
+    border-radius: 6px !important;
+    color: var(--ev-text-primary, #e0e3e1) !important;
+    padding: 8px 12px !important;
+    font-family: 'JetBrains Mono', monospace !important;
+    font-size: 11px !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4) !important;
+  }
+}
+
+// =============================================================================
+// Reduced Motion — Accessibility
+// =============================================================================
+
+@media (prefers-reduced-motion: reduce) {
+  .kpi-card,
+  .chart-panel {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+
+    &:hover {
+      transform: none;
+    }
+  }
+
+  .kpi-progress-bar::after {
+    animation: none;
+  }
+
+  .chart-dot {
+    animation: none;
+  }
+}
+
+// =============================================================================
+// @supports Fallback — No backdrop-filter
+// =============================================================================
+
+@supports not (backdrop-filter: blur(20px)) {
+  .kpi-card,
+  .chart-panel {
+    background: rgba(17, 24, 39, 0.95);
+  }
+}

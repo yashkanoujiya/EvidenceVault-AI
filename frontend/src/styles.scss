@@ -1,0 +1,244 @@
+// =============================================================================
+// Global Styles — EvidenceVault AI Forensic Intelligence OS
+// =============================================================================
+
+@use './styles/tokens';
+@use './styles/theme';
+@use './styles/typography';
+@use './styles/animations';
+@use './styles/mixins';
+
+// =============================================================================
+// Dark Theme Base Resets
+// =============================================================================
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--ev-bg-primary, #0b0f0e);
+  color: var(--ev-text-primary, #e0e3e1);
+  font-family: var(--ev-font-family-primary, 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+// =============================================================================
+// Global Focus-Visible Styles
+// =============================================================================
+
+*:focus-visible {
+  outline: 2px solid var(--ev-accent-primary, #80d5cb);
+  outline-offset: 2px;
+}
+
+// =============================================================================
+// Global Scrollbar — Intelligence-grade thin scrollbar
+// =============================================================================
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(11, 15, 14, 0.3);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(136, 147, 145, 0.3);
+  border-radius: 3px;
+  transition: background 0.2s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(128, 213, 203, 0.5);
+}
+
+// Firefox scrollbar
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(136, 147, 145, 0.3) rgba(11, 15, 14, 0.3);
+}
+
+// =============================================================================
+// Global Selection Color
+// =============================================================================
+
+::selection {
+  background: rgba(128, 213, 203, 0.3);
+  color: #e0e3e1;
+}
+
+// =============================================================================
+// Global Smooth Transitions for Interactive Elements
+// =============================================================================
+
+a, button, input, select, textarea {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+// =============================================================================
+// Material Symbols Outlined — Ensure proper rendering
+// =============================================================================
+
+.material-symbols-outlined {
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 400,
+    'GRAD' 0,
+    'opsz' 24;
+  vertical-align: middle;
+}
+
+// =============================================================================
+// Notification Toast Styles
+// =============================================================================
+
+.snackbar-success {
+  --mdc-snackbar-container-color: rgba(128, 213, 203, 0.9);
+  --mdc-snackbar-supporting-text-color: #003733;
+}
+
+.snackbar-error {
+  --mdc-snackbar-container-color: rgba(255, 180, 171, 0.9);
+  --mdc-snackbar-supporting-text-color: #690005;
+}
+
+.snackbar-warning {
+  --mdc-snackbar-container-color: rgba(255, 181, 152, 0.9);
+  --mdc-snackbar-supporting-text-color: #370e00;
+}
+
+.snackbar-info {
+  --mdc-snackbar-container-color: rgba(180, 197, 255, 0.9);
+  --mdc-snackbar-supporting-text-color: #00174b;
+}
+
+// =============================================================================
+// Global Utility — Operational Scanline Overlay (very subtle)
+// =============================================================================
+
+.ev-scanline-overlay {
+  position: relative;
+  overflow: hidden;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(128, 213, 203, 0.008) 2px,
+      rgba(128, 213, 203, 0.008) 4px
+    );
+    z-index: 1;
+  }
+}
+
+// =============================================================================
+// Global Utility — Shimmer Loading State
+// =============================================================================
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.ev-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(62, 73, 71, 0.2) 25%,
+    rgba(62, 73, 71, 0.4) 50%,
+    rgba(62, 73, 71, 0.2) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+  border-radius: 4px;
+}
+
+// =============================================================================
+// Global Utility — Pulse Indicator
+// =============================================================================
+
+@keyframes globalPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(0.95); }
+}
+
+.ev-pulse {
+  animation: globalPulse 2s ease-in-out infinite;
+}
+
+// =============================================================================
+// Reduced Motion — Global Override
+// =============================================================================
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .ev-animation-essential,
+  .ev-animation-essential *,
+  .ev-animation-essential::before,
+  .ev-animation-essential::after {
+    animation-duration: revert !important;
+    animation-iteration-count: revert !important;
+    transition-duration: revert !important;
+  }
+}
+
+
+// =============================================================================
+// Global Print Styles — Hide layout chrome, show only page content
+// =============================================================================
+
+@media print {
+  // Hide sidebar, header, status bar, overlays
+  .app-sidebar,
+  .sidebar-overlay,
+  .app-header,
+  .app-status-bar,
+  .route-loading-bar,
+  .no-print {
+    display: none !important;
+  }
+
+  // Make main content full width
+  .app-main {
+    margin-left: 0 !important;
+    padding: 0 !important;
+  }
+
+  .app-content {
+    padding: 0 !important;
+  }
+
+  // Reset dark background for print
+  body {
+    background: white !important;
+    color: black !important;
+  }
+
+  // Ensure report pages break properly
+  .report-section {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

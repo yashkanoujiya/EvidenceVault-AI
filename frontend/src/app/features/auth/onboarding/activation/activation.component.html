@@ -1,0 +1,114 @@
+<div class="step-container activation-container">
+
+  <!-- Success Hero -->
+  <div class="activation-hero">
+    <div class="success-orbit">
+      <div class="success-pulse-ring success-ring-1"></div>
+      <div class="success-pulse-ring success-ring-2"></div>
+      <div class="success-pulse-ring success-ring-3"></div>
+      <div class="success-center">
+        <span class="material-symbols-outlined">verified</span>
+      </div>
+    </div>
+
+    <span class="activation-meta">STEP 05 OF 05 — ACTIVATION COMPLETE</span>
+    <h1 class="activation-title">Investigator Activated</h1>
+    <p class="activation-subtitle">All clearance protocols verified. The Forensic Intelligence OS is ready for operational deployment.</p>
+  </div>
+
+  <!-- Profile Summary -->
+  <div class="activation-grid">
+
+    <!-- Operator Profile -->
+    <div class="profile-panel glass-panel">
+      <h3 class="panel-section-title">OPERATOR PROFILE</h3>
+      <div class="profile-rows">
+        <div class="profile-row">
+          <span class="profile-label">Operator ID</span>
+          <span class="profile-value">{{ getOperatorId() }}</span>
+        </div>
+        <div class="profile-row">
+          <span class="profile-label">Role</span>
+          <span class="profile-value profile-value-accent">{{ getRoleTitle() }}</span>
+        </div>
+        <div class="profile-row">
+          <span class="profile-label">Clearance</span>
+          <span class="profile-value">{{ getClearanceLevel() }}</span>
+        </div>
+        @if (identity(); as id) {
+          <div class="profile-row">
+            <span class="profile-label">Agency</span>
+            <span class="profile-value">{{ id.agency }}</span>
+          </div>
+          <div class="profile-row">
+            <span class="profile-label">Email</span>
+            <span class="profile-value profile-value-mono">{{ id.email }}</span>
+          </div>
+        }
+        @if (workspace(); as ws) {
+          <div class="profile-row">
+            <span class="profile-label">Workspace</span>
+            <span class="profile-value profile-value-mono">{{ ws.workspaceName }}</span>
+          </div>
+          <div class="profile-row">
+            <span class="profile-label">Timezone</span>
+            <span class="profile-value">{{ ws.timezone }}</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- System Status -->
+    <div class="status-panel glass-panel">
+      <h3 class="panel-section-title">SYSTEM ACTIVATION STATUS</h3>
+      <div class="status-rows">
+        <div class="status-row status-row-complete">
+          <span class="material-symbols-outlined status-icon">check_circle</span>
+          <div class="status-info">
+            <span class="status-title">Identity Verification</span>
+            <span class="status-desc">Credentials encrypted and audited</span>
+          </div>
+        </div>
+        <div class="status-row status-row-complete">
+          <span class="material-symbols-outlined status-icon">check_circle</span>
+          <div class="status-info">
+            <span class="status-title">Role &amp; Clearance Assignment</span>
+            <span class="status-desc">Operational permissions configured</span>
+          </div>
+        </div>
+        <div class="status-row status-row-complete">
+          <span class="material-symbols-outlined status-icon">check_circle</span>
+          <div class="status-info">
+            <span class="status-title">Workspace Provisioning</span>
+            <span class="status-desc">Tactical environment initialized</span>
+          </div>
+        </div>
+        <div class="status-row status-row-complete">
+          <span class="material-symbols-outlined status-icon">check_circle</span>
+          <div class="status-info">
+            <span class="status-title">MFA Security Verified</span>
+            <span class="status-desc">Multi-factor authentication active</span>
+          </div>
+        </div>
+        <div class="status-row status-row-active">
+          <span class="material-symbols-outlined status-icon status-icon-pulse">rocket_launch</span>
+          <div class="status-info">
+            <span class="status-title">Intelligence OS Launch</span>
+            <span class="status-desc">Awaiting operator command</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Launch CTA -->
+  <div class="launch-cta-row">
+    <button class="launch-os-btn" type="button" (click)="launchOS()" [disabled]="isLaunching()">
+      <span class="launch-glow"></span>
+      <span class="material-symbols-outlined launch-icon">rocket_launch</span>
+      <span class="launch-text">{{ isLaunching() ? 'INITIALIZING...' : 'LAUNCH INTELLIGENCE OS' }}</span>
+      <span class="material-symbols-outlined">arrow_forward</span>
+    </button>
+    <p class="launch-note">You will be redirected to the secure access portal to begin your session.</p>
+  </div>
+</div>

@@ -1,0 +1,85 @@
+<div class="onboarding-page">
+
+  <!-- Sidebar -->
+  <aside class="onboarding-sidebar">
+    <div class="sidebar-grid-overlay"></div>
+
+    <!-- Brand Header -->
+    <div class="sidebar-header">
+      <div class="brand-row">
+        <span class="material-symbols-outlined brand-icon">shield_lock</span>
+        <span class="brand-name">EVIDENCEVAULT</span>
+      </div>
+      <p class="brand-version">FORENSIC INTELLIGENCE OS v4.2</p>
+    </div>
+
+    <!-- Steps Nav -->
+    <nav class="steps-nav">
+      <div class="nav-section-label">ONBOARDING PROTOCOL</div>
+
+      @for (step of steps; track step.id; let i = $index) {
+        <div class="step-item"
+             [class.step-active]="isStepActive(i)"
+             [class.step-complete]="isStepComplete(i)">
+          <div class="step-marker">
+            @if (isStepComplete(i)) {
+              <span class="material-symbols-outlined step-check">check</span>
+            } @else {
+              <span class="step-number">{{ step.number }}</span>
+            }
+          </div>
+          <div class="step-info">
+            <span class="step-title">{{ step.title }}</span>
+            <span class="step-desc">{{ step.description }}</span>
+          </div>
+          @if (isStepActive(i)) {
+            <span class="step-active-dot"></span>
+          }
+        </div>
+      }
+    </nav>
+
+    <!-- Progress Footer -->
+    <div class="sidebar-footer">
+      <div class="progress-block">
+        <div class="progress-header">
+          <span class="progress-label">SESSION PROGRESS</span>
+          <span class="progress-percent">{{ progressPercent() }}%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" [style.width.%]="progressPercent()"></div>
+        </div>
+      </div>
+
+      <div class="status-row">
+        <span class="status-dot"></span>
+        <span class="status-text">SECURE CHANNEL ACTIVE</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Top Bar -->
+  <header class="onboarding-topbar">
+    <div class="topbar-left">
+      <span class="topbar-brand">SENTINEL_FORENSICS</span>
+      <div class="topbar-divider"></div>
+      <span class="topbar-context">SEC_LAYER_01 // INVESTIGATOR ONBOARDING</span>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-status">
+        <span class="material-symbols-outlined">enhanced_encryption</span>
+        <span>ENCRYPTED</span>
+      </div>
+      <div class="topbar-status">
+        <span class="material-symbols-outlined">shield</span>
+        <span>VERIFIED</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Canvas -->
+  <main class="onboarding-canvas">
+    <div class="scanline"></div>
+    <router-outlet></router-outlet>
+  </main>
+</div>

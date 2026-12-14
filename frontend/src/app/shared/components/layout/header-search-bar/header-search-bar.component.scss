@@ -1,0 +1,69 @@
+// =============================================================================
+// HeaderSearchBar Component Styles
+// =============================================================================
+
+:host {
+  display: inline-flex;
+}
+
+.header-search-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--ev-border-subtle, rgba(62, 73, 71, 0.4));
+  border-radius: 6px;
+  background: rgba(16, 20, 20, 0.4);
+  color: var(--ev-text-secondary, rgba(180, 200, 196, 0.7));
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease, box-shadow 150ms ease;
+  min-height: 36px;
+
+  &:hover:not(:disabled) {
+    border-color: var(--ev-accent-primary, #80d5cb);
+    background: rgba(16, 20, 20, 0.6);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ev-accent-primary, #80d5cb);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &.mobile {
+    padding: 6px 8px;
+    min-width: 36px;
+    justify-content: center;
+  }
+}
+
+.search-icon {
+  font-size: 18px;
+  color: var(--ev-text-secondary, rgba(180, 200, 196, 0.7));
+}
+
+.search-text {
+  color: var(--ev-text-secondary, rgba(180, 200, 196, 0.5));
+  white-space: nowrap;
+  user-select: none;
+}
+
+.modifier-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(62, 73, 71, 0.4);
+  border: 1px solid var(--ev-border-subtle, rgba(62, 73, 71, 0.5));
+  font-size: 11px;
+  font-family: monospace;
+  color: var(--ev-text-secondary, rgba(180, 200, 196, 0.6));
+  line-height: 1;
+  white-space: nowrap;
+  user-select: none;
+}
