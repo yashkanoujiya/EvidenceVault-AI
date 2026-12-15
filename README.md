@@ -1,61 +1,152 @@
-# EvidenceVault AI
+<div align="center">
+  <img src="frontend/public/logo-mark.png" width="112" alt="EvidenceVault AI logo">
+  <h1>EvidenceVault AI</h1>
+  <p><strong>Follow a digital file from intake to investigation report.</strong></p>
+  <p>Encrypted storage · Chain of custody · Local media analysis · Optional blockchain verification</p>
+  <p>
+    <a href="https://github.com/yashkanoujiya/EvidenceVault-AI/actions/workflows/checks.yml"><img src="https://github.com/yashkanoujiya/EvidenceVault-AI/actions/workflows/checks.yml/badge.svg?branch=main" alt="GitHub Actions checks"></a>
+    <img src="https://img.shields.io/badge/Angular-21-b91c51?style=flat-square" alt="Angular 21">
+    <img src="https://img.shields.io/badge/Node.js-24-266647?style=flat-square" alt="Node.js 24">
+    <img src="https://img.shields.io/badge/Python-FastAPI-00776c?style=flat-square" alt="Python and FastAPI">
+    <img src="https://img.shields.io/badge/Solidity-Hardhat-414866?style=flat-square" alt="Solidity and Hardhat">
+  </p>
+  <p><a href="#quick-start">Quick start</a> · <a href="#first-investigation">First investigation</a> · <a href="#architecture">Architecture</a> · <a href="#image-benchmark">Benchmark</a> · <a href="#testing">Testing</a></p>
+</div>
 
-EvidenceVault AI is an investigation workspace for collecting files, recording custody events, reviewing automated findings and comparing file hashes with a Solidity registry. This is a research project. Use synthetic data for demonstrations.
+EvidenceVault AI is a research application for organizing digital evidence. An investigator can open a case, upload a file, inspect its history, and export a PDF with the findings. The workspace keeps two questions separate. **Do the file’s bytes match the registered hash?** And **what does a reviewer need to investigate?**
 
-## Image review results
+For example, a photograph can match its registered hash and still contain a duplicated region. The hash tells you whether the bytes match the registered version. The image check helps a reviewer decide where to look.
 
-On [MICC-F220](https://www.kaggle.com/datasets/aiotsir/micc-f220), the repeated-region check flagged 104 of 110 copy-move examples and falsely flagged 17 of 110 originals. It missed six altered images. These are development results on one image dataset. See the [method, baseline and limits](docs/evaluation.md) before interpreting findings.
+> [!IMPORTANT]
+> Use synthetic files for demonstrations. Automated findings can miss edits or flag ordinary patterns. A matching hash cannot establish who created a file or whether it was genuine before registration.
 
-## Local setup
+## First investigation
 
-Use Node.js 24 with npm, Python 3.12?3.14, and a running MongoDB server. For features that use database transactions, configure MongoDB as a replica set. Install the Tesseract executable and add it to PATH for image OCR. Python packages alone do not install that executable.
+1. **Create a case.** Register a local account, sign in, and select **New Investigation**.
+2. **Add a file.** Upload a small text file containing a phrase you can recognize. The API computes a SHA-256 hash, encrypts the file with AES-256-GCM, and records custody events.
+3. **Review the findings.** Open the evidence record and check the extracted phrase. Analysis runs in the background. Without a configured registry, registration stays pending.
+4. **Export the report.** Open the case file in **Reports** and select **Export PDF** to download a browser-generated report.
 
-Run these commands from the repository root. The activation command below is for PowerShell. On macOS or Linux use `source .venv/bin/activate`.
+### What the analyzer can read
 
-```powershell
+| File | What to look for | Processing limits |
+| --- | --- | --- |
+| Photograph or screenshot | Visible text, metadata and repeated image regions | Similar patterns can trigger false alarms |
+| PDF, text or email | PDF text layers, scanned pages, plain text and email bodies | 100,000 characters per document. OCR covers pages without text among the first 20 PDF pages |
+| Audio | An offline transcript and available recording properties | First five minutes of supported audio. English model by default |
+| Video | Timestamped text and brightness changes between samples | Up to eight sampled frames. No soundtrack analysis |
+
+## Architecture
+
+```mermaid
+flowchart TB
+    UI["Angular workspace"] --> API["Express API"]
+    API --> Store["Encrypted files on disk"]
+    API --> DB[("MongoDB · cases and custody")]
+    DB --> Worker["Background worker"]
+    Worker --> AI["FastAPI · local analysis"]
+    Worker --> Chain["Optional Solidity registry"]
+    AI -. "Opt-in summary" .-> Groq["Groq"]
+    classDef core fill:#103b43,color:#ffffff,stroke:#40b6aa
+    classDef optional fill:#242d43,color:#ffffff,stroke:#94a3b8,stroke-dasharray:4 3
+    class API,UI,Worker core
+    class Chain,Groq optional
+```
+
+| Source | Responsibility |
+| --- | --- |
+| [Angular frontend](frontend/src/app) | Investigations, uploads, review screens and PDF export |
+| [Node.js backend](backend/src) | User roles, custody records, file storage and background processing |
+| [Python analysis service](ai-module/app) | OCR, speech recognition, image analysis and summaries |
+| [EvidenceRegistry.sol](blockchain/contracts/EvidenceRegistry.sol) | Register a file hash and compare it with a later hash. Original files stay off-chain |
+
+The [worker](backend/src/services/evidence.worker.js) tracks analysis and registration independently. An analysis failure stays in manual review even if the blockchain transaction succeeds.
+
+## Image benchmark
+
+The [repeated-region detector](ai-module/app/services/regions.py) looks for groups of matching features that fit the same geometric transformation. This can reveal a **copy-move edit**, where someone copies part of an image to another location in the same picture.
+
+| MICC-F220 development benchmark | Flagged for review | Unflagged |
+| --- | ---: | ---: |
+| 110 images with copy-move edits | **104** | 6 missed edits |
+| 110 original images | 17 false alarms | **93** |
+
+The detector classified **197 of 220 images correctly** on [MICC-F220](https://www.kaggle.com/datasets/aiotsir/micc-f220). The earlier score flagged every original at the tested cutoff. We removed that score from the interface and new reports. The API retains the field for compatibility.
+
+This benchmark covers one dataset and one kind of edit. [Read the methodology and reproduce the results](docs/evaluation.md).
+
+## Quick start
+
+Install Node.js 24 with npm, Python 3.12–3.14 and MongoDB. Start MongoDB locally on port 27017. Use a replica set for features that require transactions. Install the Tesseract executable on your PATH for image OCR.
+
+### 1. Clone and install
+
+```sh
+git clone https://github.com/yashkanoujiya/EvidenceVault-AI.git
+cd EvidenceVault-AI
 npm ci --prefix backend
 npm ci --prefix frontend --legacy-peer-deps
 npm ci --prefix blockchain
 python -m venv .venv
-.venv\Scripts\Activate.ps1
+```
+
+Activate the environment with `.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` on macOS and Linux. Then run the following from the repository root.
+
+```sh
 python -m pip install -r ai-module/requirements.txt
-python ai-module/setup_speech.py
 node backend/scripts/setup-local.js
 ```
 
-The last command creates a new ignored `backend/.env` using random local keys and refuses to overwrite an existing file. Retain the encryption key with your private backups. A different key cannot open existing files. Local recovery email is written to `backend/tmp/email`. The repository contains no user accounts or database snapshot.
+The setup script creates an ignored `backend/.env` with random local keys. It refuses to overwrite an existing file. Keep the encryption key with your private backups. A replacement key cannot decrypt earlier uploads.
 
-Open three terminals at the repository root. Activate the virtual environment in the AI terminal.
+### 2. Start three services
 
-| Component | Command | Local address |
+Use a separate terminal for each command. Activate the Python environment in the analysis terminal.
+
+| Service | Command | Open |
 | --- | --- | --- |
-| Analysis | `python -m uvicorn app.main:app --app-dir ai-module --host 127.0.0.1 --port 8000` | http://127.0.0.1:8000/health |
-| API | `npm start --prefix backend` | http://localhost:3000/api/health |
-| UI | `npm start --prefix frontend` | http://localhost:4200 |
+| Analysis | `python -m uvicorn app.main:app --app-dir ai-module --host 127.0.0.1 --port 8000` | [Health check](http://127.0.0.1:8000/health) |
+| API | `npm start --prefix backend` | [Health check](http://localhost:3000/api/health) |
+| Frontend | `npm start --prefix frontend` | [Open the workspace](http://localhost:4200/) |
 
-Register a local account, create an investigation and upload a small synthetic text file. The detail screen refreshes while the worker processes it. A production frontend build expects the API under the same origin at `/api`.
+[Try your first investigation](#first-investigation) using a synthetic file. No external AI key or blockchain wallet is needed for this walkthrough.
 
-## Optional local chain
+### 3. Optional services
 
-In a separate terminal run `npm run node --prefix blockchain`. Run `npm run deploy:local --prefix blockchain` from another terminal. In the private backend environment set `EVIDENCE_REGISTRY_ADDRESS` to the deployment address and configure `BLOCKCHAIN_PRIVATE_KEY` for an authorized disposable development signer. Use a local test network only. Restart the backend before uploading. Restarting an ephemeral network requires redeployment. Without configuration the registration remains pending. Existing pending records are not automatically backfilled.
+<details>
+<summary><strong>Offline speech recognition and scanned-page OCR</strong></summary>
 
-## What a result means
+Run `python ai-module/setup_speech.py` once to download and verify the [small US English Vosk model](https://alphacephei.com/vosk/models). Set `VOSK_MODEL_PATH` to use another local model.
 
-- The API validates, hashes and encrypts the upload, stores the ciphertext on disk and records metadata in MongoDB. One API process polls MongoDB for pending work. Run a single backend instance. Uploads still buffer the file in memory, up to 500 MiB.
-- Analysis and registration have separate states. A failed analysis stays in manual review even if the registry accepted the hash. Configured registration uses three attempts by default, with exponential backoff. Exhausted attempts require operator review. Interrupted jobs resume on restart. If a transaction landed before a crash, reconcile the on-chain record before retrying.
-- A matching hash establishes a match to the registered bytes. It cannot establish who created a file or whether the original was genuine.
-- Images support metadata, OCR with Tesseract and a repeated-region check. The legacy score failed a public benchmark. New reports omit the numeric rating and present observations for review. The legacy field remains in the API for compatibility. See [benchmark results and limitations](docs/evaluation.md).
-- PDF pages without a text layer receive OCR within the first 20 pages. Document extraction stops at 100,000 characters. Video review uses up to eight evenly spaced frames with timestamped OCR and brightness differences. File processing is subject to a two-minute analysis timeout.
-- Offline English speech recognition uses up to five minutes of audio decoded by SoundFile, including supported WAV, MP3, FLAC and Ogg files. The one-time setup script downloads and verifies the [small US English Vosk model](https://alphacephei.com/vosk/models). Set VOSK_MODEL_PATH to select a different local model. Unsupported codecs, missing models, unsampled video frames and video soundtracks require manual review. Verify any transcript before use.
-- If Tesseract is unavailable, install the optional fallback for scanned pages and video with python -m pip install -r ai-module/requirements-ocr.txt. Standalone image OCR still requires Tesseract.
-- Summaries use local templates by default. Only set `ALLOW_EXTERNAL_AI=true` and `GROQ_API_KEY` in `ai-module/.env` if sharing the analysis is authorized. The Groq prompt can contain extracted text, metadata, classifications, anomalies and registry state. The AI service itself receives the original file from the backend. Restart it after configuration changes.
-- Report export creates a PDF in the browser. Check generated summaries and source records before relying on them.
+If Tesseract is unavailable, install the fallback for scanned PDFs and video frames with `python -m pip install -r ai-module/requirements-ocr.txt`. Standalone image OCR still requires Tesseract. Restart the analysis service after configuration changes.
 
-## Verification
+</details>
 
-Run the following from the root with the Python environment active.
+<details>
+<summary><strong>Local blockchain registration</strong></summary>
 
-```powershell
+Run `npm run node --prefix blockchain` in a separate terminal. From another terminal run `npm run deploy:local --prefix blockchain`.
+
+Set `EVIDENCE_REGISTRY_ADDRESS` and `BLOCKCHAIN_PRIVATE_KEY` in your private backend environment for an authorized disposable development signer. Use a local test network only. Restart the API before uploading a new file.
+
+An ephemeral chain needs a fresh deployment after restart. Existing pending records are not automatically backfilled. Registration gets three attempts by default, with exponential backoff. If a transaction landed before an interruption, check the on-chain record before retrying.
+
+</details>
+
+<details>
+<summary><strong>External summaries and data handling</strong></summary>
+
+Local templates are the default. The analysis service receives the original file from the API. With explicit authorization to share analysis data, you can set `ALLOW_EXTERNAL_AI=true` and `GROQ_API_KEY` in `ai-module/.env` and restart the service.
+
+The external prompt can include extracted text, metadata, classifications, anomalies and registry state. Keep private settings, wallet material, evidence, datasets, email outboxes and database backups out of Git.
+
+</details>
+
+## Testing
+
+From the repository root with the Python environment active, run the component suites and production build.
+
+```sh
 npm test --prefix backend -- --runInBand
 npm run build --prefix frontend
 npm run test:unit --prefix frontend
@@ -65,17 +156,17 @@ python -m pytest -q
 cd ..
 ```
 
-Hardhat may download the Solidity compiler on its first run. The [continuous integration workflow](.github/workflows/checks.yml) runs the suites separately from any live deployment.
+For the [browser test](tests/e2e/browser.cjs), keep MongoDB running locally and complete the build and contract tests above. Hardhat may download its compiler on the first run.
 
-## Browser integration test
+```sh
+cd frontend
+npx playwright install chromium
+cd ..
+python tests/e2e/run.py
+```
 
-Start MongoDB on loopback port 27017. Build the production UI and compile the registry with the verification commands above. From the repository root install the matching test browser and run the suite in the activated Python environment.
+The test uses a temporary database, local chain and synthetic user. It covers registration, login, case creation, upload, text extraction, on-chain hash comparison and PDF download. Set `E2E_CHANNEL` to `chrome` to use installed Chrome. [View GitHub Actions runs](https://github.com/yashkanoujiya/EvidenceVault-AI/actions).
 
-    npm exec --prefix frontend -- playwright install chromium
-    python tests/e2e/run.py
+## Operating limits
 
-Alternatively set E2E_CHANNEL to chrome to use installed Chrome. The test starts its own HTTP servers and Hardhat chain, creates a temporary database and signer, registers a synthetic user, creates a case, uploads a file and checks the resulting text, contract hash and downloaded PDF header. It cleans up its test database on normal completion. Do not run against an external network.
-
-## Repository scope
-
-Only source code, tests, lockfiles, public UI assets and current documentation belong here. Keep environment files, wallet material, uploads, database backups, labeled datasets, email outboxes, academic reports and local design drafts private. Check `git status --short` before pushing. No public data or generated coverage numbers are bundled.
+Run a single backend instance. The worker polls MongoDB for pending jobs and resumes interrupted work after restart. Uploads buffer up to 500 MiB in memory. Analysis has a two-minute timeout. Local recovery email goes to `backend/tmp/email`. A production frontend build expects the API at `/api` on the same origin.
