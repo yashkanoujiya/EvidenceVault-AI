@@ -10,7 +10,7 @@ export interface Evidence {
   workPending?: boolean;
   analysisStatus?: string;
   registrationStatus?: string;
-  uploadedBy: string;
+  uploadedBy: string | { firstName?: string; lastName?: string } | null;
   uploadedAt: string;
 }
 

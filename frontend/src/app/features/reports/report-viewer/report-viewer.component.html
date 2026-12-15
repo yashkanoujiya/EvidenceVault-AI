@@ -3,7 +3,7 @@
   @if (isLoading()) {
     <div class="loading-container">
       <mat-spinner diameter="48"></mat-spinner>
-      <p>Generating court-ready report...</p>
+      <p>Generating evidence review report...</p>
     </div>
   }
 
@@ -30,7 +30,7 @@
         <button mat-icon-button (click)="goBack()" aria-label="Go back">
           <mat-icon>arrow_back</mat-icon>
         </button>
-        <h1>Court-Ready Evidence Report</h1>
+        <h1>Evidence Review Report</h1>
       </div>
       <div class="header-actions">
         <button mat-raised-button color="primary" (click)="exportPdf()">
@@ -42,7 +42,7 @@
 
     <!-- Print Header (visible only in print) -->
     <div class="print-header print-only">
-      <h1>EvidenceVault AI — Court-Ready Evidence Report</h1>
+      <h1>EvidenceVault AI — Evidence Review Report</h1>
       <p class="report-meta">
         Generated: {{ formatDate(r.reportMetadata.generatedAt) }} |
         Evidence ID: {{ r.reportMetadata.evidenceId }} |

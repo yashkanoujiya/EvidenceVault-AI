@@ -15,6 +15,6 @@ export const REPORTS_ROUTES: Routes = [
     path: ':evidenceId',
     loadComponent: () =>
       import('./report-viewer/report-viewer.component').then(m => m.ReportViewerComponent),
-    title: 'Court-Ready Report'
+    title: 'Evidence Review Report'
   }
 ];

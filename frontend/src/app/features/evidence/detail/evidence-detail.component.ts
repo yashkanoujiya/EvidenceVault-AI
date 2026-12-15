@@ -43,6 +43,11 @@ import { ForensicSummaryComponent } from '../../analysis/forensic-summary/forens
   styleUrl: './evidence-detail.component.scss'
 })
 export class EvidenceDetailComponent implements OnInit, OnDestroy {
+  uploaderName(user: Evidence['uploadedBy']): string {
+    if (typeof user === 'string') return user || 'Unavailable';
+    return [user?.firstName, user?.lastName].filter(Boolean).join(' ') || 'Unavailable';
+  }
+
   private refresh?: ReturnType<typeof setTimeout>;
   private destroyed = false;
 

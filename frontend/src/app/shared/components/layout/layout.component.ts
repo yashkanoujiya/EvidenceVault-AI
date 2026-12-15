@@ -144,7 +144,8 @@ export class LayoutComponent implements OnInit, OnDestroy {
 
   getUserDisplayName(): string {
     const user = this.currentUser();
-    return user ? `${user.firstName} ${user.lastName}` : '';
+    if (!user) return '';
+    return [user.firstName, user.lastName].filter(Boolean).join(' ') || this.getUserRoleLabel() || 'Account';
   }
 
   getUserRoleLabel(): string {

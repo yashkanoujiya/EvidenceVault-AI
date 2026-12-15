@@ -15,7 +15,15 @@
 
 EvidenceVault AI is a research application for organizing digital evidence. An investigator can open a case, upload a file, inspect its history, and export a PDF with the findings. The workspace keeps two questions separate. **Do the file’s bytes match the registered hash?** And **what does a reviewer need to investigate?**
 
-For example, a photograph can match its registered hash and still contain a duplicated region. The hash tells you whether the bytes match the registered version. The image check helps a reviewer decide where to look.
+![Evidence review report showing the file hash, uploader, investigation and local text analysis](docs/report.png)
+
+*A synthetic harbor inspection record in the running app. [Open the original evidence view](docs/review.png) to compare the file hash and see the analysis and registration states.*
+
+## What testing changed
+
+The first scoring rule flagged **all 110 original images** in a development benchmark. We removed the rating from the interface and new reports. A narrower OpenCV check found 104 of 110 copy-move edits and flagged 17 originals. [See the full results and limitations](#image-benchmark).
+
+A photograph can match its registered hash and still contain a duplicated region. The hash tells you whether the bytes match the registered version. The image check helps a reviewer decide where to look.
 
 > [!IMPORTANT]
 > Use synthetic files for demonstrations. Automated findings can miss edits or flag ordinary patterns. A matching hash cannot establish who created a file or whether it was genuine before registration.
@@ -73,7 +81,7 @@ The [repeated-region detector](ai-module/app/services/regions.py) looks for grou
 
 The detector classified **197 of 220 images correctly** on [MICC-F220](https://www.kaggle.com/datasets/aiotsir/micc-f220). The earlier score flagged every original at the tested cutoff. We removed that score from the interface and new reports. The API retains the field for compatibility.
 
-This benchmark covers one dataset and one kind of edit. [Read the methodology and reproduce the results](docs/evaluation.md).
+This development benchmark covers one dataset and one kind of edit. The detector was designed after observing the baseline on these images. Independent validation is still needed. [Read the methodology and reproduce the results](docs/evaluation.md).
 
 ## Quick start
 
@@ -170,3 +178,7 @@ The test uses a temporary database, local chain and synthetic user. It covers re
 ## Operating limits
 
 Run a single backend instance. The worker polls MongoDB for pending jobs and resumes interrupted work after restart. Uploads buffer up to 500 MiB in memory. Analysis has a two-minute timeout. Local recovery email goes to `backend/tmp/email`. A production frontend build expects the API at `/api` on the same origin.
+
+## Contributing
+
+See the [contribution guide](CONTRIBUTING.md) for local checks, synthetic test data and reporting changes to the image detector.

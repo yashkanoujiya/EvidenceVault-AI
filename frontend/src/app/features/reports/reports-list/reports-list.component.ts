@@ -25,7 +25,7 @@ import { Evidence } from '../../evidence/models/evidence.models';
       <div class="reports-header">
         <h1 class="page-title">
           <span class="material-symbols-outlined title-icon">description</span>
-          Court-Ready Reports
+          Evidence Review Reports
         </h1>
         <p class="page-subtitle">Select an evidence item to generate its forensic report</p>
       </div>
